@@ -1377,7 +1377,7 @@ a.editlog:hover { color: #333; }
 		.t_attachinsert{ margin:1em 0; font-size: 12px; }
 		.t_attachinsert p img{ margin-bottom: -4px; }
 	.t_table{ border: 1px solid rgba(0,0,0,.1); empty-cells: show; border-collapse: collapse; }
-		.t_table td,.t_table th { padding: 4px; border: 1px solid rgba(0,0,0,.1); overflow-wrap: anywhere; text-align: center; }
+		.t_table td,.t_table th { padding: 4px; border: 1px solid rgba(0,0,0,.1); text-align: center; }
 		.t_table th { font-weight: bold; border-bottom-width: 2px; }
 	.tattl { float: left; overflow: hidden; padding: 10px 10px 10px 0; width: 45%; height: 64px; }
 		.tattl a { color: {HIGHLIGHTLINK}; text-decoration: underline; }
