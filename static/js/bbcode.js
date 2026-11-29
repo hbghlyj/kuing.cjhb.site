@@ -57,6 +57,17 @@ function bbcode2html(str) {
 		str = str.replace(/\[code\]([\s\S]+?)\[\/code\]/ig, function($1, $2) {return parsecode($2);});
 	}
 
+	var inlineCode = [];
+	var inlineMarker = 'DISCUZINLINECODE';
+	while(str.includes(inlineMarker)) {
+		inlineMarker += '_';
+	}
+	if(!fetchCheckbox('bbcodeoff') && allowbbcode && parsetype != 1) {
+		str = str.replace(/\x60([^\x60\r\n]+)\x60/g, function(_, code) {
+			return inlineMarker + (inlineCode.push(code.replace(/</g, '&lt;').replace(/>/g, '&gt;')) - 1) + 'END';
+		});
+	}
+
 	if($('imgurloff') && !fetchCheckbox('imgurloff')) {
 		str = str.replace(/([^>=\]"'\/]|^)((((https?|ftp):\/\/)|www\.)([\w\-]+\.)*[\w\-\u4e00-\u9fa5]+\.([\.a-zA-Z0-9]+|\u4E2D\u56FD|\u7F51\u7EDC|\u516C\u53F8)((\?|\/|:)+[\w\.\/=\?%\-&~`@':+!]*)+\.(jpg|gif|png|bmp|webp))/ig, '$1[img]$2[/img]');
 	}
@@ -130,7 +141,6 @@ function bbcode2html(str) {
 		str = replacePairedBbcode(str, '[sub]', '[/sub]', '<sub>', '</sub>');
 		if(parsetype != 1) {
 			str = str.replace(/\[quote]([\s\S]*?)\[\/quote\]\s?\s?/ig, '<div class="quote"><blockquote>$1</blockquote></div>\n');
-			str = str.replace(/`([^`]+)`/g, '<code>$1</code>');
 		}
 
 		re = /\[table(?:=(\d{1,4}%?)(?:,([\(\)%,#\w ]+))?)?\]\s*([\s\S]+?)\s*\[\/table\]/ig;
@@ -183,7 +193,9 @@ function bbcode2html(str) {
 		str = str.replace(/<script[^\>]*?>([^\x00]*?)<\/script>/ig, '');
 	}
 
-	return str;
+	return str.replace(new RegExp(inlineMarker + '(\\d+)END', 'g'), function(_, index) {
+		return '<code>' + inlineCode[index] + '</code>';
+	});
 }
 
 function replacePairedBbcode(str, openTag, closeTag, openHtml, closeHtml) {
@@ -457,11 +469,12 @@ function html2bbcode(str) {
 		}
 		str = str.replace(/<div\sclass=["']?blockcode["']?>\s*(<pre\b[^>]*>[\s\S]*?<\/pre>)\s*<\/div>/ig, '$1');
 		str = str.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/ig, function(_, content) {
-			return preMarker + (preBlocks.push(readCodeText(content)) - 1) + 'END';
+			return preMarker + (preBlocks.push('[code]' + readCodeText(content) + '[/code]') - 1) + 'END';
 		});
 		str = str.replace(/<code\b[^>]*>([\s\S]*?)<\/code>/ig, function(original, content) {
 			var code = readCodeText(content);
-			return /[\r\n]/.test(code.trimEnd()) ? preMarker + (preBlocks.push(code) - 1) + 'END' : original;
+			var bbcode = /[\r\n]/.test(code.trimEnd()) ? '[code]' + code + '[/code]' : '\x60' + code + '\x60';
+			return preMarker + (preBlocks.push(bbcode) - 1) + 'END';
 		});
 	}
 
@@ -588,7 +601,7 @@ function html2bbcode(str) {
 
 	return preg_replace(['&nbsp;', '&lt;', '&gt;', '&amp;'], [' ', '<', '>', '&'], str).trim()
 		.replace(new RegExp(preMarker + '(\\d+)END', 'g'), function(_, index) {
-			return '[code]' + preBlocks[index] + '[/code]';
+			return preBlocks[index];
 		});
 }
 
@@ -794,10 +807,10 @@ function parsetable(width, bgcolor, str) {
 			return '<tr' + ($2 ? ' style="background-color: ' + $2 + '"' : '') + '><' + $3 + ($4 ? ' colspan="' + $4 + '"' : '') + ($5 ? ' rowspan="' + $5 + '"' : '') + ($6 ? ' width="' + $6 + '"' : '') + '>';
 		});
 		str = str.replace(/\[\/(td|th)\]\s*\[(td|th)(?:=(\d{1,4}%?))?\]/ig, function($1, $2, $3, $4) {
-			return '</$2><' + $3 + ($4 ? ' width="' + $4 + '"' : '') + '>';
+			return '</' + $2 + '><' + $3 + ($4 ? ' width="' + $4 + '"' : '') + '>';
 		});
 		str = str.replace(/\[\/(td|th)\]\s*\[(td|th)(?:=(\d{1,2}),(\d{1,2})(?:,(\d{1,4}%?))?)?\]/ig, function($1, $2, $3, $4, $5, $6) {
-			return '</$2><' + $3 + ($4 ? ' colspan="' + $4 + '"' : '') + ($5 ? ' rowspan="' + $5 + '"' : '') + ($6 ? ' width="' + $6 + '"' : '') + '>';
+			return '</' + $2 + '><' + $3 + ($4 ? ' colspan="' + $4 + '"' : '') + ($5 ? ' rowspan="' + $5 + '"' : '') + ($6 ? ' width="' + $6 + '"' : '') + '>';
 		});
 		str = str.replace(/\[\/(td|th)\]\s*\[\/tr\]\s*/ig, '</$1></tr>');
 		str = str.replace(/<td> <\/td>|<th> <\/th>/ig, '<td>&nbsp;</td>');
