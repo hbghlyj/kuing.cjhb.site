@@ -931,7 +931,7 @@ function strpos(haystack, needle, _offset) {
 
 function tabletag(attributes) {
 	var width = '';
-	re = /width=(["']?)(\d{1,4}%?)(\1)/i;
+	re = /(?:^|\s)width\s*=\s*(["']?)(\d{1,4}%?)\1(?=\s|$)/i;
 	var matches = re.exec(attributes);
 
 	if(matches != null) {
@@ -939,8 +939,8 @@ function tabletag(attributes) {
 			(matches[2].substr(0, matches[2].length - 1) <= 98 ? matches[2] : '98%') :
 			(matches[2] <= 560 ? matches[2] : '98%');
 	} else {
-		re = /width\s?:\s?(\d{1,4})([px|%])/i;
-		var matches = re.exec(attributes);
+		var style = /(?:^|\s)style\s*=\s*(["'])(.*?)\1/is.exec(attributes);
+		var matches = style && /(?:^|;)\s*width\s*:\s*(\d{1,4})(px|%)\s*(?:!important\s*)?(?=;|$)/i.exec(style[2]);
 		if(matches != null) {
 			width = matches[2] == '%' ? (matches[1] <= 98 ? matches[1] + '%' : '98%') : (matches[1] <= 560 ? matches[1] : '98%');
 		}
