@@ -17,6 +17,7 @@ try {
   <path id="styled" d="M10 40L50 40L100 40" style="stroke:black;marker-start:url(#arrow);marker-mid:url(#_arrow:mid);marker-end:url(#arrow) !important"/>
   <path id="external" d="M10 60L100 60" marker-end="url(https://example.test/arrow.svg#arrow)"/>
   <path id="unsafeStyle" d="M10 70L100 70" style="marker-end:url(data:image/svg+xml,evil)"/>
+  <text><tspan id="raised" baseline-shift="super">2</tspan><tspan id="lowered" style="baseline-shift:-30%">i</tspan></text>
 </svg>
 SVG);
     if(!$sanitize->invoke(null, $file)) throw new RuntimeException('Valid marker SVG rejected');
@@ -38,6 +39,10 @@ SVG);
         if($xpath->query('//s:path[@id="'.$id.'"]')->item(0)->hasAttribute('marker-end')) throw new RuntimeException('External marker reference survived');
     }
     if($xpath->query('//s:script|//@onload|//@style')->length) throw new RuntimeException('Active SVG content survived');
+    foreach(['raised' => 'super', 'lowered' => '-30%'] as $id => $value) {
+        $span = $xpath->query('//s:tspan[@id="'.$id.'"]')->item(0);
+        if(!$span || $span->getAttribute('baseline-shift') !== $value) throw new RuntimeException('Baseline shift lost: '.$id);
+    }
     if($xpath->query('//s:marker[@id="arrow"]/s:path')->length !== 1) throw new RuntimeException('Arrow drawing lost');
     echo "SVG local markers and geometry survive sanitization; external URLs and scripts do not\n";
 } finally {
