@@ -1081,7 +1081,10 @@ body.discuzx5 #postlist .t_f h3 {
     line-height: 1.4;
 }
 
-body.discuzx5 #postlist .t_f blockquote,
+body.discuzx5 #postlist .t_f blockquote {
+    margin-inline-start: 2em;
+}
+
 body.discuzx5 #postlist .quote {
     margin: 24px 0;
     padding: 18px 22px;
@@ -1091,7 +1094,7 @@ body.discuzx5 #postlist .quote {
     color: #4f5f59;
 }
 
-body.discuzx5 #postlist .quote blockquote {
+body.discuzx5 #postlist .quote > blockquote {
     margin: 0;
     padding: 0;
     border: 0;
