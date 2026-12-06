@@ -107,7 +107,7 @@ $lang = [
 	'login_switch_invisible_mode' => '切換在線狀態',
 	'logout' => '登出',
 	'my_nav' => '快捷導航',
-	'my_nav_login' => '請 <a href="javascript:;" class="xi2" onclick="lsSubmit()"><strong>登錄</strong></a> 後使用快捷導航<br>沒有賬號？<a href="member.php?mod={$_G[\'setting\'][\'regname\']}" class="xi2 xw1">註冊</a>',
+	'my_nav_login' => '請 <a href="member.php?mod=logging&amp;action=login" class="xi2" onclick="showWindow(\'login\', this.href); return false;"><strong>登錄</strong></a> 後使用快捷導航<br>沒有賬號？<a href="member.php?mod={$_G[\'setting\'][\'regname\']}" class="xi2 xw1">註冊</a>',
 	'open_diy' => '打開 DIY 面板',
 	'pm_center' => '消息',
 	'portal_block_manage' => '模組管理',

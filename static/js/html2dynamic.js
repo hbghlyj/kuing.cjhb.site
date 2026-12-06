@@ -21,9 +21,6 @@ function htmlGetUserStatus () {
 		if(s) {
 			for(var key in s) {
 				switch(key) {
-					case 'userstatus' :
-						initUserstatus(s[key]);
-						break;
 					case 'qmenu' :
 						initQmenu(s[key]);
 						break;
@@ -47,25 +44,6 @@ function htmlGetUserStatus () {
 		}
 	}
 
-	function initUserstatus (code) {
-		try{
-			var lsform = $('lsform');
-			if(lsform) {
-				var i = 0, l = 0;
-				var parent = lsform.parentNode;
-				var dom = document.createElement('div');
-				dom.innerHTML = code;
-				var allNodes = dom.childNodes;
-				parent.removeChild(lsform);
-				for(i = 0,l = allNodes.length; i < l; i++) {
-					parent.appendChild(allNodes[0]);
-				}
-				evalscript(code);
-			}
-		} catch (e) {
-			debug('initUserstatus', e);
-		}
-	}
 
 	function initQmenu(code) {
 		try {
