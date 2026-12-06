@@ -587,8 +587,31 @@ function parsetable($width, $bgcolor, $message) {
 		$message = preg_replace_callback("/\[tr(?:=([\(\)\s%,#\w]+))?\]\s*\[(td|th)(?:=(\d{1,2}),(\d{1,2})(?:,(\d{1,4}%?))?)?\]/i", 'parsetable_callback_open_complex', $message);
 		$message = preg_replace_callback("/\[\/(td|th)\]\s*\[(td|th)(?:=(\d{1,2}),(\d{1,2})(?:,(\d{1,4}%?))?)?\]/i", 'parsetable_callback_replace_complex', $message);
 		$message = preg_replace("/\[\/(td|th)\]\s*\[\/tr\]\s*/i", '</$1></tr>', $message);
+		$tags = '~<(\/?)(table|tr|td|th)\b(?=[\s>])[^>]*>~i';
 		$depth = $row = $cell = 0;
-		$message = preg_replace_callback('~<(\/?)(table|tr|td|th)\b(?=[\s>])[^>]*>~i', function($match) use (&$depth, &$row, &$cell) {
+		$firstRowHasData = false;
+		$firstColumnAllHeaders = true;
+		preg_match_all($tags, $message, $matches, PREG_SET_ORDER);
+		foreach($matches as $match) {
+			$name = strtolower($match[2]);
+			if($name === 'table') {
+				$depth += $match[1] ? -1 : 1;
+			} elseif(!$depth && !$match[1]) {
+				if($name === 'tr') {
+					$row++;
+					$cell = 0;
+				} else {
+					$cell++;
+					if($name === 'td') {
+						if($row === 1) $firstRowHasData = true;
+						if($cell === 1) $firstColumnAllHeaders = false;
+					}
+				}
+			}
+		}
+		$cornerIsRowHeader = $firstRowHasData && $firstColumnAllHeaders;
+		$depth = $row = $cell = 0;
+		$message = preg_replace_callback($tags, function($match) use (&$depth, &$row, &$cell, $cornerIsRowHeader) {
 			$name = strtolower($match[2]);
 			if($name === 'table') {
 				$depth += $match[1] ? -1 : 1;
@@ -599,7 +622,7 @@ function parsetable($width, $bgcolor, $message) {
 				} else {
 					$cell++;
 					if($name === 'th' && $row && ($row === 1 || $cell === 1) && !preg_match('/\sscope\s*=/i', $match[0])) {
-						return '<th scope="'.($row === 1 ? 'col' : 'row').'"'.substr($match[0], 3);
+						return '<th scope="'.($row === 1 && !($cell === 1 && $cornerIsRowHeader) ? 'col' : 'row').'"'.substr($match[0], 3);
 					}
 				}
 			}

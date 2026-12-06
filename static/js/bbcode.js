@@ -814,8 +814,28 @@ function parsetable(width, bgcolor, str) {
 		});
 		str = str.replace(/\[\/(td|th)\]\s*\[\/tr\]\s*/ig, '</$1></tr>');
 		str = str.replace(/<td> <\/td>|<th> <\/th>/ig, '<td>&nbsp;</td>');
+		var tags = /<(\/?)(table|tr|td|th)\b(?=[\s>])[^>]*>/ig;
 		var depth = 0, row = 0, cell = 0;
-		str = str.replace(/<(\/?)(table|tr|td|th)\b(?=[\s>])[^>]*>/ig, function(tag, closing, name) {
+		var firstRowHasData = false, firstColumnAllHeaders = true;
+		for(var [, closing, name] of str.matchAll(tags)) {
+			name = name.toLowerCase();
+			if(name === 'table') depth += closing ? -1 : 1;
+			else if(!depth && !closing) {
+				if(name === 'tr') {
+					row++;
+					cell = 0;
+				} else {
+					cell++;
+					if(name === 'td') {
+						if(row === 1) firstRowHasData = true;
+						if(cell === 1) firstColumnAllHeaders = false;
+					}
+				}
+			}
+		}
+		var cornerIsRowHeader = firstRowHasData && firstColumnAllHeaders;
+		depth = row = cell = 0;
+		str = str.replace(tags, function(tag, closing, name) {
 			name = name.toLowerCase();
 			if(name === 'table') depth += closing ? -1 : 1;
 			if(depth || closing || name === 'table') return tag;
@@ -825,7 +845,7 @@ function parsetable(width, bgcolor, str) {
 			} else {
 				cell++;
 				if(name === 'th' && row && (row === 1 || cell === 1) && !/\sscope\s*=/i.test(tag)) {
-					return tag.replace(/^<th/i, '<th scope="' + (row === 1 ? 'col' : 'row') + '"');
+					return tag.replace(/^<th/i, '<th scope="' + (row === 1 && !(cell === 1 && cornerIsRowHeader) ? 'col' : 'row') + '"');
 				}
 			}
 			return tag;
