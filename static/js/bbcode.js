@@ -814,6 +814,22 @@ function parsetable(width, bgcolor, str) {
 		});
 		str = str.replace(/\[\/(td|th)\]\s*\[\/tr\]\s*/ig, '</$1></tr>');
 		str = str.replace(/<td> <\/td>|<th> <\/th>/ig, '<td>&nbsp;</td>');
+		var depth = 0, row = 0, cell = 0;
+		str = str.replace(/<(\/?)(table|tr|td|th)\b(?=[\s>])[^>]*>/ig, function(tag, closing, name) {
+			name = name.toLowerCase();
+			if(name === 'table') depth += closing ? -1 : 1;
+			if(depth || closing || name === 'table') return tag;
+			if(name === 'tr') {
+				row++;
+				cell = 0;
+			} else {
+				cell++;
+				if(name === 'th' && row && (row === 1 || cell === 1) && !/\sscope\s*=/i.test(tag)) {
+					return tag.replace(/^<th/i, '<th scope="' + (row === 1 ? 'col' : 'row') + '"');
+				}
+			}
+			return tag;
+		});
 	}
 	return '<table ' + (width == '' ? '' : 'width="' + width + '" ') + 'class="t_table"' + (isUndefined(bgcolor) ? '' : ' style="background-color: ' + bgcolor + '"') + simple +'>' + str + '</table>';
 }
