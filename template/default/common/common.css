@@ -1800,9 +1800,6 @@ Last Modify:	Pony
 	Last Modify:	Pony 11061011
 */
 .fastlg { line-height: 24px; }
-	.fastlg_fm { margin-right: 5px; padding-right: 5px; border-right: 1px solid {COMMONBORDER}; }
-
-	.fastlg_l { padding-right: 4px !important; border-right: 1px solid {SPECIALBG}; }
 
 /* 打招呼 by Pony */
 	.poke { margin-bottom: 10px; }

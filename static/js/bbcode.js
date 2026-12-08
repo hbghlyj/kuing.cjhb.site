@@ -816,8 +816,8 @@ function parsetable(width, bgcolor, str) {
 		str = str.replace(/<td> <\/td>|<th> <\/th>/ig, '<td>&nbsp;</td>');
 		var tags = /<(\/?)(table|tr|td|th)\b(?=[\s>])[^>]*>/ig;
 		var depth = 0, row = 0, cell = 0;
-		var firstRowHasData = false, firstColumnAllHeaders = true;
-		for(var [, closing, name] of str.matchAll(tags)) {
+		var firstRowHasData = false, firstColumnAllHeaders = true, hasSpans = false;
+		for(var [tag, closing, name] of str.matchAll(tags)) {
 			name = name.toLowerCase();
 			if(name === 'table') depth += closing ? -1 : 1;
 			else if(!depth && !closing) {
@@ -826,6 +826,7 @@ function parsetable(width, bgcolor, str) {
 					cell = 0;
 				} else {
 					cell++;
+					hasSpans = hasSpans || /\s(?:rowspan|colspan)\s*=/i.test(tag);
 					if(name === 'td') {
 						if(row === 1) firstRowHasData = true;
 						if(cell === 1) firstColumnAllHeaders = false;
@@ -835,7 +836,7 @@ function parsetable(width, bgcolor, str) {
 		}
 		var cornerIsRowHeader = firstRowHasData && firstColumnAllHeaders;
 		depth = row = cell = 0;
-		str = str.replace(tags, function(tag, closing, name) {
+		if(!hasSpans) str = str.replace(tags, function(tag, closing, name) {
 			name = name.toLowerCase();
 			if(name === 'table') depth += closing ? -1 : 1;
 			if(depth || closing || name === 'table') return tag;

@@ -589,7 +589,7 @@ function parsetable($width, $bgcolor, $message) {
 		$message = preg_replace("/\[\/(td|th)\]\s*\[\/tr\]\s*/i", '</$1></tr>', $message);
 		$tags = '~<(\/?)(table|tr|td|th)\b(?=[\s>])[^>]*>~i';
 		$depth = $row = $cell = 0;
-		$firstRowHasData = false;
+		$firstRowHasData = $hasSpans = false;
 		$firstColumnAllHeaders = true;
 		preg_match_all($tags, $message, $matches, PREG_SET_ORDER);
 		foreach($matches as $match) {
@@ -602,6 +602,7 @@ function parsetable($width, $bgcolor, $message) {
 					$cell = 0;
 				} else {
 					$cell++;
+					$hasSpans = $hasSpans || preg_match('/\s(?:rowspan|colspan)\s*=/i', $match[0]);
 					if($name === 'td') {
 						if($row === 1) $firstRowHasData = true;
 						if($cell === 1) $firstColumnAllHeaders = false;
@@ -611,7 +612,7 @@ function parsetable($width, $bgcolor, $message) {
 		}
 		$cornerIsRowHeader = $firstRowHasData && $firstColumnAllHeaders;
 		$depth = $row = $cell = 0;
-		$message = preg_replace_callback($tags, function($match) use (&$depth, &$row, &$cell, $cornerIsRowHeader) {
+		$message = $hasSpans ? $message : preg_replace_callback($tags, function($match) use (&$depth, &$row, &$cell, $cornerIsRowHeader) {
 			$name = strtolower($match[2]);
 			if($name === 'table') {
 				$depth += $match[1] ? -1 : 1;

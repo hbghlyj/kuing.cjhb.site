@@ -616,6 +616,244 @@ function loadcss(cssname) {
 	}
 }
 
+function initTagInput(tagCannotContainCommaOrBackslash, tagCountLimit, tagMaxLengthInvalid) {
+    if (!document.getElementById('tagmore_menu')) {
+        const menuDiv = document.createElement('div');
+        menuDiv.id = 'tagmore_menu';
+        menuDiv.className = 'p_pop';
+        menuDiv.style.display = 'none';
+        menuDiv.setAttribute('disautofocus', 'true');
+        const appendParent = document.getElementById('append_parent');
+        if (appendParent) appendParent.appendChild(menuDiv);
+    }
+    const tagsContainer = document.querySelector('.tags');
+    const hiddenTags = document.getElementById('tags');
+    const keywordInput = document.getElementById('keyword-input');
+    if (!tagsContainer || !hiddenTags || !keywordInput) return;
+
+    // Simplified initialization (addresses reviewer point #3)
+    let keywords = (hiddenTags.value || '').split(',').filter(Boolean);
+    const tagMenu = document.getElementById('tagmore_menu');
+    let tagMenui = -1;
+    let tagMenuLength = 0;
+    let debounceTimeout = null;
+
+    function updateHiddenTags() {
+        hiddenTags.value = keywords.join(',');
+    }
+
+    // Modern render: insert tag chips inside .tags div before the input (backport of JSON editor chips)
+    function renderTags() {
+        // Remove old chips
+        const oldChips = tagsContainer.querySelectorAll('span.tag-chip');
+        oldChips.forEach(el => el.parentNode && el.parentNode.removeChild(el));
+
+        keywords.forEach(keyword => {
+            const chip = document.createElement('span');
+            chip.className = 'tag-chip';
+
+            // Safe DOM construction (XSS-safe - addresses reviewer concern #2)
+            const em = document.createElement('em');
+            em.textContent = keyword;
+            chip.appendChild(em);
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'close';
+            closeBtn.setAttribute('aria-label', 'remove');
+            closeBtn.textContent = '×';
+            closeBtn.addEventListener('click', function(ev) {
+                ev.preventDefault();
+                window.removeKeyword(keyword);
+            });
+            chip.appendChild(closeBtn);
+
+            // Insert tag chip just before the input
+            tagsContainer.insertBefore(chip, keywordInput);
+        });
+    }
+
+    window.tagMenuOp = function(op, index) {
+        if (op === 5) {
+            tagMenui = index;
+            const as = tagMenu.getElementsByTagName('a');
+            for (let i = 0; i < as.length; i++) {
+                as[i].className = (i === index) ? 'a' : '';
+            }
+        }
+    };
+
+    window.addKeyword = function(value) {
+        if (value.indexOf(',') !== -1 || value.indexOf('\\') !== -1) {
+            showError(tagCannotContainCommaOrBackslash);
+            return false;
+        }
+
+        if(keywords.length >= 5) {
+            showError(tagCountLimit);
+            return false;
+        }
+
+        const taglength = mb_strlen(value);
+
+        if(taglength > 35 || taglength < 3) {
+            showError(tagMaxLengthInvalid + taglength);
+            return false;
+        }
+
+        if (!value) return false;
+        if (!keywords.includes(value)) {
+            keywords.push(value);
+            renderTags();
+            updateHiddenTags();
+        }
+        return true;
+    };
+
+    window.removeKeyword = function(keyword) {
+        const index = keywords.indexOf(keyword);
+        if (index > -1) {
+            keywords.splice(index, 1);
+            renderTags();
+            updateHiddenTags();
+        }
+    };
+
+    window.selectTagSuggestion = function(value) {
+        keywordInput.value = value;
+        window.addKeyword(value);
+        keywordInput.value = '';
+        hideMenu('tagmore_menu');
+    };
+
+    if (keywordInput._tagSuggestInputHandler) {
+        keywordInput.removeEventListener('input', keywordInput._tagSuggestInputHandler);
+    }
+    keywordInput._tagSuggestInputHandler = function() {
+        const query = this.value.trim();
+        if (mb_strlen(query) < 2) {
+            hideMenu('tagmore_menu');
+            return;
+        }
+
+        if (debounceTimeout) {
+            clearTimeout(debounceTimeout);
+        }
+
+        debounceTimeout = setTimeout(async function() {
+            try {
+                const response = await fetch('misc.php?mod=tag&op=search&inajax=1&searchkey=' + encodeURIComponent(query));
+                const suggestions = await response.json();
+
+                if (keywordInput.value.trim() !== query) {
+                    return;
+                }
+
+                if (suggestions.length > 0) {
+                    tagMenu.innerHTML = '';
+                    const ul = document.createElement('ul');
+                    tagMenuLength = suggestions.length;
+                    tagMenui = -1;
+
+                    suggestions.forEach((tag, i) => {
+                        const li = document.createElement('li');
+                        const a = document.createElement('a');
+                        a.href = 'javascript:;';
+                        a.id = 'tagmenu_item_' + i;
+                        a.textContent = tag;
+                        a.dataset.tag = tag;
+                        a.onmouseover = function() { tagMenuOp(5, i); };
+                        a.onmousedown = function(e) {
+                            doane(e);
+                            window.selectTagSuggestion(tag);
+                        };
+                        a.onclick = function(e) {
+                            return doane(e);
+                        };
+
+                        li.appendChild(a);
+                        ul.appendChild(li);
+                    });
+
+                    tagMenu.appendChild(ul);
+                    showMenu({'ctrlid':'keyword-input', 'menuid':'tagmore_menu', 'pos':'43'});
+                } else {
+                    hideMenu('tagmore_menu');
+                }
+            } catch (error) {
+                hideMenu('tagmore_menu');
+            }
+        }, 300);
+    };
+    keywordInput.addEventListener('input', keywordInput._tagSuggestInputHandler);
+
+    if (keywordInput._tagSuggestKeydownHandler) {
+        keywordInput.removeEventListener('keydown', keywordInput._tagSuggestKeydownHandler);
+    }
+    keywordInput._tagSuggestKeydownHandler = function(e) {
+        if (tagMenu.style.display !== 'none' && tagMenuLength > 0) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                if (e.key === 'ArrowDown') {
+                    tagMenui++;
+                    if (tagMenui >= tagMenuLength) tagMenui = 0;
+                } else {
+                    tagMenui--;
+                    if (tagMenui < 0) tagMenui = tagMenuLength - 1;
+                }
+                tagMenuOp(5, tagMenui);
+                const selectedItem = document.getElementById('tagmenu_item_' + tagMenui);
+                if (selectedItem) {
+                    this.value = selectedItem.innerText;
+                }
+                e.preventDefault();
+                return;
+            } else if (e.key === 'Enter') {
+                hideMenu('tagmore_menu');
+            }
+        }
+
+        if (e.key === 'Enter') {
+            window.addKeyword(this.value.trim());
+            this.value = '';
+            doane(e);
+        }
+    };
+    keywordInput.addEventListener('keydown', keywordInput._tagSuggestKeydownHandler);
+
+    if (keywordInput._tagSuggestBlurHandler) {
+        keywordInput.removeEventListener('blur', keywordInput._tagSuggestBlurHandler);
+    }
+    keywordInput._tagSuggestBlurHandler = function() {
+        if (this.value.trim()) {
+            window.addKeyword(this.value.trim());
+            this.value = '';
+        }
+        hideMenu('tagmore_menu');
+    };
+    keywordInput.addEventListener('blur', keywordInput._tagSuggestBlurHandler);
+
+    const tagForm = keywordInput.closest('form');
+    if (tagForm) {
+        tagForm.addEventListener('submit', function(e) {
+            const pendingTag = keywordInput.value.trim();
+            const acceptedPendingTag = pendingTag && window.addKeyword(pendingTag);
+            if (pendingTag && !acceptedPendingTag) {
+                e.preventDefault();
+            }
+            if (acceptedPendingTag) {
+                queueMicrotask(function() {
+                    if (!e.defaultPrevented) {
+                        keywordInput.value = '';
+                    }
+                });
+            }
+        });
+    }
+
+    renderTags();
+    updateHiddenTags();
+}
+
 function showMenu(v) {
 	var ctrlid = isUndefined(v['ctrlid']) ? v : v['ctrlid'];
 	var showid = isUndefined(v['showid']) ? ctrlid : v['showid'];
@@ -780,16 +1018,14 @@ function showMenu(v) {
 		menuObj.setAttribute('ctrlid', ctrlid);
 		menuObj.setAttribute('ctrlclass', ctrlclass);
 	}
-	if (pos != '*') {
-		setMenuPosition(showid, menuid, pos);
-	}
-
+	menuObj.style.height = '';
+	menuObj.style.overflowY = '';
 	if (maxh && menuObj.scrollHeight > maxh) {
 		menuObj.style.height = maxh + 'px';
 		menuObj.style.overflowY = 'auto';
-	} else {
-		menuObj.style.height = '';
-		menuObj.style.overflowY = '';
+	}
+	if (pos != '*') {
+		setMenuPosition(showid, menuid, pos);
 	}
 
 	if (!duration) {

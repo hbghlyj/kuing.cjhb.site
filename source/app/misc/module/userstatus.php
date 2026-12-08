@@ -35,11 +35,6 @@ if($output['uid']) {
 	ob_end_clean();
 	ob_start();
 
-	require template('common/header_userstatus');
-	$output['userstatus'] = str_replace(["\r", "\n"], '', ob_get_contents());
-	ob_end_clean();
-	ob_start();
-
 	require template('common/header_qmenu');
 	$output['qmenu'] = str_replace(["\r", "\n"], '', ob_get_contents());
 	ob_end_clean();
