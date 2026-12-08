@@ -1,5 +1,15 @@
 # MitFrame Port Checkpoint
 
+## 20261206 selective port
+
+- Compared `ee74fc3e..0cad6fc2`; next comparison starts after `0cad6fc2`.
+- Ported blacklist cleanup and missing-member handling, SMS verification and
+  rate-limit fixes, native UID-to-mobile login fallback, App Center download
+  compatibility, and the missing mobile template developer message.
+- Updated the release marker to `20261201`. The fork already preserves JSON
+  code-block backslashes via JSON encoding and has no quick-login username
+  input, so those two upstream patches were not copied.
+
 ## 20261127 selective port
 
 - Compared MitFrame `c6e7e124..ee74fc3e`; next comparison starts after

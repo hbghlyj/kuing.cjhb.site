@@ -829,6 +829,11 @@ function template($file, $templateid = 0, $tpldir = '', $gettplfile = 0, $primal
 			$mobiletplfile = DISCUZ_TEMPLATE('./template/default/'.$file.'.php');
 			if(!tplfile::file_exists($mobiletplfile) && !$_G['forcemobilemessage']) {
 				dsetcookie('mobile', 'no', 31536000);
+				if(!empty($_G['config']['templatedeveloper'])) {
+					$url = $_SERVER['REQUEST_URI'];
+					$url .= (str_contains($url, '?') ? '&' : '?').'mobile=no';
+					showmessage('template_developer_not_in_mobile', '', ['file' => $file, 'url' => $url]);
+				}
 				showmessage('mobile_template_no_found', '', ['url' => $_SERVER['REQUEST_URI']]);
 			} else {
 				$tplfile = $mobiletplfile;

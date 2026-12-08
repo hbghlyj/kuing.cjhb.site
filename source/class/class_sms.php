@@ -60,7 +60,10 @@ class sms {
 		$smsverifylimit = $smsverifylimit > 0 ? $smsverifylimit : 5;
 		$lastsend = table_common_smslog::t()->get_lastsms_by_uumm($uid, $svctype, $secmobicc, $secmobile);
 		$result = self::DISCUZ_CLASS_SMS_VERIFY_FAIL;
-		if($seccode == $lastsend['content'] && $lastsend['verify'] < $smsverifylimit && time() - $lastsend['dateline'] < $smstimelimit) {
+		if(!$lastsend) {
+			return $result;
+		}
+		if(is_scalar($seccode) && (string)$seccode !== '' && hash_equals((string)$lastsend['content'], (string)$seccode) && $lastsend['verify'] < $smsverifylimit && time() - $lastsend['dateline'] < $smstimelimit) {
 			$result = self::DISCUZ_CLASS_SMS_VERIFY_PASS;
 		}
 		if($lastsend['verify'] >= $smsverifylimit) {
@@ -125,7 +128,9 @@ class sms {
 			// 单号码/单用户风控规则
 			$ut = table_common_smslog::t()->get_sms_by_ut($uid, $smstimelimit);
 			$mmt = table_common_smslog::t()->get_sms_by_mmt($secmobicc, $secmobile, $smstimelimit);
-			if($time - $ut[0]['dateline'] < $smsinterval || $time - $mmt[0]['dateline'] < $smsinterval) {
+			$utlast = $ut ? max(array_column($ut, 'dateline')) : 0;
+			$mmtlast = $mmt ? max(array_column($mmt, 'dateline')) : 0;
+			if($time - $utlast < $smsinterval || $time - $mmtlast < $smsinterval) {
 				return self::DISCUZ_CLASS_SMS_ERROR_TIMELESS;
 			}
 			if(count($ut) > $smsnumlimit || count($mmt) > $smsnumlimit) {
