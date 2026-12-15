@@ -120,6 +120,9 @@ $postshowavatars = !($_G['setting']['bannedmessages'] & 2 && ($post['memberstatu
 					$post[author] <em>{lang member_deleted}</em>
 				<!--{/if}-->
 				</div>
+				<!--{if ($post['anonymous'] || (!$post['authorid'] && !$post['username'])) && $postshowavatars && $showavatars}-->
+					<div class="avatar avtm">$post[avatar]</div>
+				<!--{/if}-->
 			<!--{/if}-->
 			<!--{if (!empty($_G['group']['allowedituser']) || !empty($_G['group']['allowbanuser']) || ($_G['forum']['ismoderator'] && $_G['group']['allowviewip'])) && !getstatus($post['status'], 5)}-->
 				<p class="cp_pls cl">
@@ -193,7 +196,9 @@ $postshowavatars = !($_G['setting']['bannedmessages'] & 2 && ($post['memberstatu
 				</div>
 				<div class="authi" data-datetime="$post[dateline]">
 				<span class="sg-post-native-meta xi2">
-				<!--{if $close_leftinfo && !$post['anonymous'] && $postshowavatars && $showavatars && $_G['style']['viewthread_pl']}-->
+				<!--{if $close_leftinfo && ($post['anonymous'] || (!$post['authorid'] && !$post['username'])) && $postshowavatars && $showavatars}-->
+					<span class="xi2 z avt">$post[avatar]</span>
+				<!--{elseif $close_leftinfo && !$post['anonymous'] && $postshowavatars && $showavatars && $_G['style']['viewthread_pl']}-->
 					<a href="home.php?mod=space&uid=$post[authorid]" target="_blank" class="xi2 z avt">{echo avatar($post['authorid'], 'small')}</a><!--{/if}-->
 				<!--{if $post['authorid'] && !$post['anonymous']}-->
 					<!--{if !$_G['setting']['authoronleft'] || $close_leftinfo}--><a href="home.php?mod=space&uid=$post[authorid]" target="_blank">$post[author]</a>$authorverifys<!--{/if}--><!--{if $post['authorself']}--><em class="authicn fico-person fic4 fnmr vm" id="authicon$post[pid]" title="{lang thread_author}"></em>{lang thread_author}<!--{/if}-->

@@ -945,8 +945,10 @@ function viewthread_procpost($post, $lastvisit, $maxposition = 0) {
 
 		$avataroptions = ['username' => empty($post['anonymous']) ? ($post['username'] ?: $post['author']) : lang('template', 'anonymous')];
 		isset($post['avatarstatus']) && $avataroptions['avatarstatus'] = $post['avatarstatus'];
-		$post['avatar'] = avatar($post['authorid'], 'middle', $avataroptions);
-		$post['avatarsmall'] = defined('IN_MOBILE') ? avatar(empty($post['anonymous']) ? $post['authorid'] : 0, 'small', $avataroptions) : '';
+		$isAnonymousPost = !empty($post['anonymous']) || (!$post['authorid'] && empty($post['username']));
+		$anonymousAvatar = $isAnonymousPost ? '<img src="'.STATICURL.'image/magic/hidden.gif" alt="'.dhtmlspecialchars(lang('template', 'anonymous')).'">' : '';
+		$post['avatar'] = $isAnonymousPost ? $anonymousAvatar : avatar($post['authorid'], 'middle', $avataroptions);
+		$post['avatarsmall'] = defined('IN_MOBILE') ? ($isAnonymousPost ? $anonymousAvatar : avatar($post['authorid'], 'small', $avataroptions)) : '';
 		$post['groupicon'] = $post['avatar'] ? g_icon($post['groupid'], 1) : '';
 		$post['banned'] = $post['status'] & 1;
 		$post['warned'] = ($post['status'] & 2) >> 1;
