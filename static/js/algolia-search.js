@@ -93,14 +93,11 @@ export function initSearch(lang, forumlist, options = {}) {
 		document.querySelector('#facet-forum') ? instantsearch.widgets.refinementList({
 			container: '#facet-forum',
 			attribute: 'forum',
-			templates: {
-				item(data, { html }) {
-					return html`<label class="ais-RefinementList-label">
-<input type="checkbox" value="${data.label}" checked=${data.isRefined} class="ais-refinement-list--checkbox">
-<span class="ais-refinement-list--label-text">${forumlist[data.label]}</span>
-<span class="ais-RefinementList-count">${data.count}</span>
-</label>`;
-				}
+			transformItems(items) {
+				return items.map(item => ({
+					...item,
+					label: forumlist[item.value] ?? item.label
+				}));
 			}
 		}) : null,
 
