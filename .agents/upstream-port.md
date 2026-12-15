@@ -1,5 +1,17 @@
 # MitFrame Port Checkpoint
 
+## 20261215 selective port
+
+- Reviewed `a1d9cd80..43c4b6b5`; next comparison starts after `43c4b6b5`.
+- Ported newsletter cache lookup, remote GIF thumbnail reads, AdminCP
+  dark-mode initialization, and URL parsing around existing status markup.
+
+## 20261213 review
+
+- Reviewed `0cad6fc2..a1d9cd80`; next comparison starts after `a1d9cd80`.
+- Skipped mobile thread stamps and icons. The fork deliberately retired the
+  feature in `6a11331c8`, including its schema, cache, and assets.
+
 ## 20261206 selective port
 
 - Compared `ee74fc3e..0cad6fc2`; next comparison starts after `0cad6fc2`.

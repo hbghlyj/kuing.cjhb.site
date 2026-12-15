@@ -23,7 +23,7 @@
 	<!--{/if}-->
 	$pagecss
 </head>
-<body>
+<body{if in_array($_G['cookie']['darkmode'] ?? '', ['d', 'da'], true)} class="st-d"{/if}>
 <script type="text/JavaScript">
 	var admincpfilename = {echo json_encode($basescript)}, IMGDIR = {echo json_encode($IMGDIR)}, STYLEID = {echo json_encode($STYLEID)}, VERHASH = {echo json_encode($VERHASH)}, IN_ADMINCP = true, ISFRAME = {echo !empty($frame) ? 1 : 0}, STATICURL = 'static/', SITEURL = {echo json_encode($_G['siteurl'])}, JSCACHEPATH = {echo json_encode($_G['setting']['jscachepath'])}, JSPATH = {echo json_encode($_G['setting']['jspath'])}, cookiepre = {echo json_encode($_G['config']['cookie']['cookiepre'])}, cookiedomain = {echo json_encode($_G['config']['cookie']['cookiedomain'])}, cookiepath = {echo json_encode($_G['config']['cookie']['cookiepath'])};
 </script>

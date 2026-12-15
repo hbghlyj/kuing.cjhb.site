@@ -129,7 +129,6 @@ class image {
 		if(empty($source)) {
 			return -2;
 		}
-		$this->imginfo['size'] = @filesize($source);
 		$parse = parse_url($source);
 		if(isset($parse['host'])) {
 			if(empty($target)) {
@@ -167,6 +166,7 @@ class image {
 			return -2;
 		}
 
+		$this->imginfo['size'] = (int)@filesize($source);
 		$imginfo = @getimagesize($source);
 		if($imginfo === FALSE) {
 			return -1;
@@ -216,7 +216,7 @@ class image {
 			if(!($fp = @fopen($source, 'rb'))) {
 				return -2;
 			}
-			$content = fread($fp, $this->imginfo['size']);
+			$content = $this->imginfo['size'] > 0 ? fread($fp, $this->imginfo['size']) : '';
 			fclose($fp);
 			$this->imginfo['animated'] = !str_contains($content, 'NETSCAPE2.0') ? 0 : 1;
 		} elseif(!$this->libmethod && $this->imginfo['mime'] == 'image/webp') {
