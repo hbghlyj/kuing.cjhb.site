@@ -1,4 +1,4 @@
-import "https://unpkg.com/instantsearch.js";
+import "https://unpkg.com/instantsearch.js@5.0.0/dist/instantsearch.production.min.js";
 import liteClient from "https://unpkg.com/algoliasearch@4.25.3/dist/algoliasearch-lite.esm.browser.js";
 export function initSearch(lang, forumlist, options = {}) {
 	var search = instantsearch({
@@ -36,14 +36,14 @@ export function initSearch(lang, forumlist, options = {}) {
 			container: '#algolia-hits',
 			templates: {
 				empty: lang['no_results'],
-				item(data) {
+				item(data, { html, components }) {
 					const query = search.helper && search.helper.state ? search.helper.state.query : '';
 					const highlight = query ? '&highlight=' + encodeURIComponent(query.replace(/["'<>]|CONTENT-TRANSFER-ENCODING/gi, '')) : '';
-					return `<article>
+					return html`<article>
 <div class="ais-hits--content">
-	<h2 itemprop="name headline"><a href="/forum.php?mod=redirect&goto=findpost&pid=${data.objectID}${highlight}" target="_blank" class="ais-hits--title-link" itemprop="url">${data._highlightResult.title.value}</a> <span style="color: #666;font-weight:normal;">${data.author} (${data.totalposts - 1} ${lang['replies']}) ${data.date}</span></h2>
+	<h2 itemprop="name headline"><a href=${"/forum.php?mod=redirect&goto=findpost&pid=" + encodeURIComponent(data.objectID) + highlight} target="_blank" class="ais-hits--title-link" itemprop="url">${components.Highlight({ attribute: 'title', hit: data })}</a> <span style="color: #666;font-weight:normal;">${data.author} (${data.totalposts - 1} ${lang['replies']}) ${data.date}</span></h2>
 	<div class="excerpt">
-		<p><span class="suggestion-post-content ais-hits--content-snippet">${data._snippetResult['content'].value}</span></p>
+		<p><span class="suggestion-post-content ais-hits--content-snippet">${components.Snippet({ attribute: 'content', hit: data })}</span></p>
 	</div>
 </div>
 </article>`;
@@ -94,9 +94,9 @@ export function initSearch(lang, forumlist, options = {}) {
 			container: '#facet-forum',
 			attribute: 'forum',
 			templates: {
-				item(data) {
-					return `<label class="ais-RefinementList-label">
-<input type="checkbox" value="${data.label}" ${data.isRefined ? 'checked' : ''} class="ais-refinement-list--checkbox">
+				item(data, { html }) {
+					return html`<label class="ais-RefinementList-label">
+<input type="checkbox" value="${data.label}" checked=${data.isRefined} class="ais-refinement-list--checkbox">
 <span class="ais-refinement-list--label-text">${forumlist[data.label]}</span>
 <span class="ais-RefinementList-count">${data.count}</span>
 </label>`;
@@ -119,7 +119,7 @@ export function initSearch(lang, forumlist, options = {}) {
 				root: 'ais-clear-refinements'
 			},
 			templates: {
-				resetLabel: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><g fill="none" fill-rule="evenodd" stroke-width="2" stroke="#000" stroke-linecap="round" stroke-linejoin="round" transform="matrix(0 1 1 0 2.5 2.5)"><path d="m3.98652376 1.07807068c-2.38377179 1.38514556-3.98652376 3.96636605-3.98652376 6.92192932 0 4.418278 3.581722 8 8 8s8-3.581722 8-8-3.581722-8-8-8"/><path d="m4 1v4h-4" transform="matrix(1 0 0 -1 0 6)"/></g></svg>'
+				resetLabel: (_, { html }) => html`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><g fill="none" fill-rule="evenodd" stroke-width="2" stroke="#000" stroke-linecap="round" stroke-linejoin="round" transform="matrix(0 1 1 0 2.5 2.5)"><path d="m3.98652376 1.07807068c-2.38377179 1.38514556-3.98652376 3.96636605-3.98652376 6.92192932 0 4.418278 3.581722 8 8 8s8-3.581722 8-8-3.581722-8-8-8"/><path d="m4 1v4h-4" transform="matrix(1 0 0 -1 0 6)"/></g></svg>`
 			}
 		}) : null
 	].filter(Boolean));
