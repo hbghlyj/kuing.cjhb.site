@@ -1149,7 +1149,7 @@ const assertPusherMetadataOrder = () => {
             await solveSecurityQuestion(page, firstFloorCommentForm);
             const [firstFloorCommentResponse] = await Promise.all([
                 page.waitForResponse(response => response.request().method() === 'POST' && response.url().includes('mod=post') && response.url().includes('commentsubmit=yes')),
-                firstFloorSubmitCommentBtn.click()
+                firstFloorCommentMessage.press('Control+Enter')
             ]);
             assert.ok(firstFloorCommentResponse.ok(), `Assertion Error: First floor comment request failed with HTTP ${firstFloorCommentResponse.status()}.`);
 
