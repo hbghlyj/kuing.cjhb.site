@@ -20,7 +20,7 @@ $postshowavatars = !($_G['setting']['bannedmessages'] & 2 && ($post['memberstatu
 		</div>
 	</div>
 </div>
-<table id="pid$post[pid]" class="plhin" summary="pid$post[pid]" cellspacing="0" cellpadding="0">
+<table id="pid$post[pid]" class="plhin" summary="pid$post[pid]" cellspacing="0" cellpadding="0"<!--{if !$post['anonymous'] && $post['authorid'] && $post['username']}--> data-search-author="{echo dhtmlspecialchars($post['author'], ENT_QUOTES)}"<!--{/if}-->>
 <tr>
 	$post[newpostanchor] $post[lastpostanchor]
 	<!--{if !$close_leftinfo}-->

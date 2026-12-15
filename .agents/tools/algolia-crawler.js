@@ -102,7 +102,7 @@ new Crawler({
                                 date: $(a).find('em[id^="authorposton"]').text(),
                                 pid: parseInt($(a).prop("id").slice(3)),
                                 title: $("#thread_subject").text(),
-                                author: $(a).find(".authi a.xw1").text(),
+                                author: $(a).attr("data-search-author") || "",
                                 forum: $('div.z a[href^="forum-"]')
                                     .get()
                                     .map(
@@ -130,7 +130,7 @@ new Crawler({
             allowTyposOnNumericTokens: false,
             attributeCriteriaComputedByMinProximity: true,
             attributesToSnippet: ["content:30"],
-            attributesForFaceting: ["forum", "author", "keywords"],
+            attributesForFaceting: ["forum", "searchable(author)", "searchable(keywords)"],
             customRanking: ["desc(pid)"],
             distinct: 1,
             highlightPostTag: "</span>",
