@@ -190,7 +190,7 @@ class restfulplugin {
 		}
 		foreach($data[$key] as $k => $thread) {
 			if($thread['authorid'] > 0 && $thread['author'] === '') {
-				$data[$key][$k]['author'] = $_G['setting']['anonymoustext'];
+				$data[$key][$k]['author'] = lang('template', 'anonymous');
 				$data[$key][$k]['authorid'] = $thread['authorid'] = 0;
 			}
 			$data[$key][$k]['authoravatar'] = self::_f_siteurl(avatar($thread['authorid'], 'middle', 1));
@@ -212,7 +212,7 @@ class restfulplugin {
 		}
 		foreach($data[$key] as $k => $post) {
 			if(!empty($post['anonymous'])) {
-				$data[$key][$k]['username'] = $data[$key][$k]['usernameenc'] = $data[$key][$k]['author'] = $_G['setting']['anonymoustext'];
+				$data[$key][$k]['username'] = $data[$key][$k]['usernameenc'] = $data[$key][$k]['author'] = lang('template', 'anonymous');
 				$data[$key][$k]['authorid'] = $post['authorid'] = 0;
 			}
 			$data[$key][$k]['authoravatar'] = self::_f_siteurl(avatar($post['authorid'], 'middle', 1));
@@ -349,7 +349,7 @@ class restfulplugin {
 		}
 
 		if($data[$key]['authorid'] > 0 && $data[$key]['author'] === '') {
-			$data[$key]['author'] = $_G['setting']['anonymoustext'];
+			$data[$key]['author'] = lang('template', 'anonymous');
 			$data[$key]['authorid'] = 0;
 		}
 		$data[$key]['dateline'] = self::_f_gmdate($data[$key]['dateline']);
@@ -954,7 +954,7 @@ class restfulplugin {
 			foreach($data[$key]['new']['threadlist'] as $k => $thread) {
 				// 处理匿名用户
 				if($thread['authorid'] > 0 && $thread['author'] === '') {
-					$data[$key]['new']['threadlist'][$k]['author'] = $_G['setting']['anonymoustext'];
+					$data[$key]['new']['threadlist'][$k]['author'] = lang('template', 'anonymous');
 					$data[$key]['new']['threadlist'][$k]['authorid'] = $thread['authorid'] = 0;
 				}
 
@@ -979,7 +979,7 @@ class restfulplugin {
 			foreach($data[$key]['hot']['threadlist'] as $k => $thread) {
 				// 处理匿名用户
 				if($thread['authorid'] > 0 && $thread['author'] === '') {
-					$data[$key]['hot']['threadlist'][$k]['author'] = $_G['setting']['anonymoustext'];
+					$data[$key]['hot']['threadlist'][$k]['author'] = lang('template', 'anonymous');
 					$data[$key]['hot']['threadlist'][$k]['authorid'] = $thread['authorid'] = 0;
 				}
 
@@ -1004,7 +1004,7 @@ class restfulplugin {
 			foreach($data[$key]['digest']['threadlist'] as $k => $thread) {
 				// 处理匿名用户
 				if($thread['authorid'] > 0 && $thread['author'] === '') {
-					$data[$key]['digest']['threadlist'][$k]['author'] = $_G['setting']['anonymoustext'];
+					$data[$key]['digest']['threadlist'][$k]['author'] = lang('template', 'anonymous');
 					$data[$key]['digest']['threadlist'][$k]['authorid'] = $thread['authorid'] = 0;
 				}
 
@@ -1028,7 +1028,7 @@ class restfulplugin {
 			foreach($data[$key]['sofa']['threadlist'] as $k => $thread) {
 				// 处理匿名用户
 				if($thread['authorid'] > 0 && $thread['author'] === '') {
-					$data[$key]['sofa']['threadlist'][$k]['author'] = $_G['setting']['anonymoustext'];
+					$data[$key]['sofa']['threadlist'][$k]['author'] = lang('template', 'anonymous');
 					$data[$key]['sofa']['threadlist'][$k]['authorid'] = $thread['authorid'] = 0;
 				}
 
@@ -1052,7 +1052,7 @@ class restfulplugin {
 			foreach($data[$key]['newthread']['threadlist'] as $k => $thread) {
 				// 处理匿名用户
 				if($thread['authorid'] > 0 && $thread['author'] === '') {
-					$data[$key]['newthread']['threadlist'][$k]['author'] = $_G['setting']['anonymoustext'];
+					$data[$key]['newthread']['threadlist'][$k]['author'] = lang('template', 'anonymous');
 					$data[$key]['newthread']['threadlist'][$k]['authorid'] = $thread['authorid'] = 0;
 				}
 

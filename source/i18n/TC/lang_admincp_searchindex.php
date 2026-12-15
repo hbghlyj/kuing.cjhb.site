@@ -4387,7 +4387,6 @@ $lang = array (
 			29 => 'setting_styles_global_showusercard',
 			30 => '顯示用戶名片',
 			31 => '設置當鼠標移動到用戶名位置上時是否顯示他的名片',
-			32 => 'setting_styles_global_anonymoustext',
 			33 => '匿名用戶的暱稱',
 			34 => '設置帖子或評論留言中的匿名用戶顯示的文字。如:本站網友',
 			35 => 'setting_styles_global_home_style_1',

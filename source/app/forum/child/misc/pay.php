@@ -40,7 +40,7 @@ if(!submitcheck('paysubmit')) {
 			$thread['author'] = $authorinfo['username'];
 		} else {
 			$thread['authorid'] = 0;
-			$thread['author'] = $_G['setting']['anonymoustext'];
+			$thread['author'] = lang('template', 'anonymous');
 		}
 	}
 	include template('forum/pay');
@@ -66,4 +66,3 @@ if(!submitcheck('paysubmit')) {
 	showmessage('thread_pay_succeed', "forum.php?mod=viewthread&tid={$_G['tid']}".($_GET['from'] ? '&from='.$_GET['from'] : ''));
 
 }
-	

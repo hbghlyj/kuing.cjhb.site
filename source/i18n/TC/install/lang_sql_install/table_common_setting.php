@@ -123,9 +123,6 @@ $data = [[
     'skey' => 'allowwidthauto',
     'svalue' => '0',
   ],[
-    'skey' => 'anonymoustext',
-    'svalue' => '匿名',
-  ],[
     'skey' => 'antitheft',
     'svalue' => 
     [

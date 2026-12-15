@@ -284,7 +284,7 @@ class block_grouptrade extends discuz_block {
 				'fields' => [
 					'fulltitle' => str_replace('\\\'', '&#39;', addslashes($data['subject'])),
 					'totalitems' => $data['totalitems'],
-					'author' => $data['seller'] ? $data['seller'] : $_G['setting']['anonymoustext'],
+					'author' => $data['seller'] ? $data['seller'] : lang('template', 'anonymous'),
 					'authorid' => $data['sellerid'] ? $data['sellerid'] : 0,
 					'price' => ($data['price'] > 0 ? '&yen; '.$data['price'] : '').($data['credit'] > 0 ? ($data['price'] > 0 ? lang('block/grouptrade', 'grouptrade_price_add') : '').$data['credit'].' '.$_G['setting']['extcredits'][$_G['setting']['creditstransextra'][5]]['unit'].$_G['setting']['extcredits'][$_G['setting']['creditstransextra'][5]]['title'] : ''),
 				]

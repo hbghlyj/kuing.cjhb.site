@@ -44,7 +44,7 @@
 							<!--{if $thread['authorid'] && $thread['author']}-->
 							<a href="home.php?mod=space&uid={$thread['authorid']}" class="mmc">{$thread['author']}</a>
 							<!--{else}-->
-							{$_G['setting']['anonymoustext']}
+							{lang anonymous}
 							<!--{/if}-->
 						</h3>
 						<span class="mtime">{$thread['dateline']}</span>

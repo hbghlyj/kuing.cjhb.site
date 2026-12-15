@@ -43,7 +43,7 @@
 			<!--{if $thread['authorid'] && $thread['author']}-->
 				<a href="home.php?mod=space&uid=$thread['authorid']" class="wfuser"><!--{avatar($thread['authorid'], 'small')}-->{$thread['author']}</a>
 			<!--{else}-->
-				<span class="wfuser"><!--{avatar(0, 'small')}-->$_G['setting']['anonymoustext']</span>
+				<span class="wfuser"><!--{avatar(0, 'small')}-->{lang anonymous}</span>
 			<!--{/if}-->
 		</div>
 	</li>

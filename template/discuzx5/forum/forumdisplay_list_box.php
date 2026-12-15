@@ -101,7 +101,7 @@
 								<a href="home.php?mod=space&uid=$thread['authorid']" target="_blank">$thread['author']</a>
 								<!--{if !empty($verify[$thread['authorid']])}-->$verify[$thread['authorid']]<!--{/if}-->
 							<!--{else}-->
-								<a href="javascript:;">$_G['setting']['anonymoustext']</a>
+								<a href="javascript:;">{lang anonymous}</a>
 							<!--{/if}-->
 							<span class="kmtime{if $thread['istoday'] && CURMODULE == 'forumdisplay'} xi1{/if}">{lang started} <time data-local-timestamp="$thread['dbdateline']">$thread['dateline']</time></span>
 							</cite>
@@ -136,7 +136,7 @@
 								<cite><!--{if $thread['lastposter']}-->
 									<a href="{if $thread['digest'] != -2}home.php?mod=space&username=$thread['lastposterenc']{else}forum.php?mod=viewthread&tid=$thread['tid']&page={echo max(1, $thread['pages'])}{/if}" target="_blank">$thread['lastposter']</a>
 								<!--{else}-->
-									<a href="javascript:;">$_G['setting']['anonymoustext']</a>
+									<a href="javascript:;">{lang anonymous}</a>
 								<!--{/if}-->
 								<span class="kmtime{if $thread['istoday'] && CURMODULE == 'forumdisplay'} xi1{/if}">{lang lastposted} <a href="{if $thread['digest'] != -2}forum.php?mod=redirect&tid=$thread['tid']&goto=lastpost#lastpost{else}forum.php?mod=viewthread&tid=$thread['tid']&page={echo max(1, $thread['pages'])}{/if}"><time data-local-timestamp="$thread['dblastpost']">$thread['lastpost']</time></a></span></cite>
 								<!--{/if}-->

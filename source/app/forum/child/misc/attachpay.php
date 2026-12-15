@@ -64,7 +64,7 @@ if(!submitcheck('paysubmit')) {
 	$post = table_forum_post::t()->fetch_post('tid:'.$attach['tid'], $attach['pid']);
 	if($post['anonymous'] && !$_G['forum']['ismoderator']) {
 		$attach['uid'] = 0;
-		$attach['author'] = $_G['setting']['anonymoustext'];
+		$attach['author'] = lang('template', 'anonymous');
 	}
 	include template('forum/attachpay');
 } elseif(!discuz_process::islocked($lockid)) {

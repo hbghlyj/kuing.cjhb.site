@@ -943,7 +943,7 @@ function viewthread_procpost($post, $lastvisit, $maxposition = 0) {
 			}
 		}
 
-		$avataroptions = ['username' => empty($post['anonymous']) ? ($post['username'] ?: $post['author']) : $_G['setting']['anonymoustext']];
+		$avataroptions = ['username' => empty($post['anonymous']) ? ($post['username'] ?: $post['author']) : lang('template', 'anonymous')];
 		isset($post['avatarstatus']) && $avataroptions['avatarstatus'] = $post['avatarstatus'];
 		$post['avatar'] = avatar($post['authorid'], 'middle', $avataroptions);
 		$post['avatarsmall'] = defined('IN_MOBILE') ? avatar(empty($post['anonymous']) ? $post['authorid'] : 0, 'small', $avataroptions) : '';

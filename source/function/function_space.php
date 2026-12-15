@@ -519,7 +519,7 @@ function getblockhtml($blockname, $parameters = []) {
 					$author = '<a href="home.php?mod=space&uid='.$value['authorid'].'" id="author_'.$value['cid'].'" target="_blank">'.$value['author'].'</a>';
 				} else {
 					$author_avatar = '<img src="'.STATICURL.'image/magic/hidden.gif" alt="hidden">';
-					$author = $_G['setting']['anonymoustext'];
+					$author = lang('template', 'anonymous');
 				}
 				if($value['authorid'] == $_G['uid']) {
 					$op .= lang('space', 'wall_edit', ['cid' => $value['cid']]);

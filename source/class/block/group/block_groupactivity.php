@@ -337,7 +337,7 @@ class block_groupactivity extends discuz_block {
 					'fulltitle' => str_replace('\\\'', '&#39;', addslashes($data['subject'])),
 					'time' => $data['time'],
 					'expiration' => $data['expiration'] ? dgmdate($data['expiration']) : 'N/A',
-					'author' => $data['author'] ? $data['author'] : $_G['setting']['anonymoustext'],
+					'author' => $data['author'] ? $data['author'] : lang('template', 'anonymous'),
 					'authorid' => $data['authorid'] ? $data['authorid'] : 0,
 					'cost' => $data['cost'],
 					'place' => $data['place'],

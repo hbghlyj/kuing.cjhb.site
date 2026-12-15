@@ -53,14 +53,6 @@ if(submitcheck('settingsubmit')) {
 		updatecache('heats');
 	}
 
-	if(isset($settingnew['anonymoustext'])) {
-		if(empty($settingnew['anonymoustext'])) {
-			$settingnew['anonymoustext'] = cplang('anonymous');
-		} else {
-			$settingnew['anonymoustext'] = dhtmlspecialchars($settingnew['anonymoustext']);
-		}
-	}
-
 	if(isset($settingnew['msgforward'])) {
 		if(!empty($settingnew['msgforward']['messages'])) {
 			$tempmsg = explode("\n", $settingnew['msgforward']['messages']);
@@ -205,7 +197,6 @@ if(submitcheck('settingsubmit')) {
 	showsetting('setting_styles_global_creditnotice', 'settingnew[creditnotice]', $setting['creditnotice'], 'radio');
 	showsetting('setting_styles_global_showusercard', 'settingnew[showusercard]', $setting['showusercard'], 'radio');
 	showsetting('setting_styles_global_showiplocation', 'settingnew[showiplocation]', $setting['showiplocation'], 'radio');
-	showsetting('setting_styles_global_anonymoustext', 'settingnew[anonymoustext]', $setting['anonymoustext'], 'text');
 	showtablefooter();
 	/*search*/
 

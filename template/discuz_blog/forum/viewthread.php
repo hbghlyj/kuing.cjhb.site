@@ -211,9 +211,9 @@
 					<!--{else}-->
 						{lang thread_author}:
 						<!--{if $_G['forum']['ismoderator']}-->
-							<a href="home.php?mod=space&uid=$_G[forum_thread][authorid]">{$_G['setting']['anonymoustext']}</a>
+							<a href="home.php?mod=space&uid=$_G[forum_thread][authorid]">{lang anonymous}</a>
 						<!--{else}-->
-							{$_G['setting']['anonymoustext']}
+							{lang anonymous}
 						<!--{/if}-->
 					<!--{/if}-->
 				</div>

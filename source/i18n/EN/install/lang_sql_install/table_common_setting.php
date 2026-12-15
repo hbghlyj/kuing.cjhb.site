@@ -122,9 +122,6 @@ Online Activity',
 	'skey' => 'allowwidthauto',
 	'svalue' => '0',
 ], [
-	'skey' => 'anonymoustext',
-	'svalue' => 'Anonymous',
-], [
 	'skey' => 'antitheft',
 	'svalue' =>
 		[

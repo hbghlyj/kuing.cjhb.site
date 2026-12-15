@@ -143,7 +143,7 @@
 										<dd>
 											<!--{if is_array($group['lastpost'])}-->
 												<!--{if $_G['forum']['forumcolumns'] < 3}-->
-												<a href="forum.php?mod=redirect&tid=$group[lastpost][tid]&goto=lastpost#lastpost" class="xi2"><!--{echo cutstr($group[lastpost][subject], 30)}--></a> <cite><time data-local-timestamp="$group[lastpost][dbdateline]">$group[lastpost][dateline]</time> <!--{if $group['lastpost']['author']}--><a href="home.php?mod=space&username={$group[lastpost][encode_author]}">{$group[lastpost][author]}</a><!--{else}-->$_G[setting][anonymoustext]<!--{/if}--></cite>
+												<a href="forum.php?mod=redirect&tid=$group[lastpost][tid]&goto=lastpost#lastpost" class="xi2"><!--{echo cutstr($group[lastpost][subject], 30)}--></a> <cite><time data-local-timestamp="$group[lastpost][dbdateline]">$group[lastpost][dateline]</time> <!--{if $group['lastpost']['author']}--><a href="home.php?mod=space&username={$group[lastpost][encode_author]}">{$group[lastpost][author]}</a><!--{else}-->{lang anonymous}<!--{/if}--></cite>
 												<!--{else}-->
 													<a href="forum.php?mod=redirect&tid=$group[lastpost][tid]&goto=lastpost#lastpost" class="xi2"><time data-local-timestamp="$group[lastpost][dbdateline]">$group[lastpost][dateline]</time></a>
 												<!--{/if}-->				<!--{else}-->
@@ -164,7 +164,7 @@
 									<td class="fl_by">
 										<div>
 											<!--{if is_array($group['lastpost'])}-->
-											<a href="forum.php?mod=redirect&tid=$group[lastpost][tid]&goto=lastpost#lastpost" class="xi2">$group[lastpost][subject]</a> <cite><span class="xs0"><time data-local-timestamp="$group[lastpost][dbdateline]">$group[lastpost][dateline]</time> </span><!--{if $group['lastpost']['author']}--><a href="home.php?mod=space&username={$group[lastpost][encode_author]}">{$group[lastpost][author]}</a><!--{else}-->$_G[setting][anonymoustext]<!--{/if}--></cite>
+											<a href="forum.php?mod=redirect&tid=$group[lastpost][tid]&goto=lastpost#lastpost" class="xi2">$group[lastpost][subject]</a> <cite><span class="xs0"><time data-local-timestamp="$group[lastpost][dbdateline]">$group[lastpost][dateline]</time> </span><!--{if $group['lastpost']['author']}--><a href="home.php?mod=space&username={$group[lastpost][encode_author]}">{$group[lastpost][author]}</a><!--{else}-->{lang anonymous}<!--{/if}--></cite>
 											<!--{else}-->
 											{lang never}
 											<!--{/if}-->

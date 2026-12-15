@@ -171,7 +171,7 @@
 									<dd>
 									<!--{if $colletion['lastpost']}-->
 										<!--{if $forumcolumns < 3}-->
-											<a href="forum.php?mod=redirect&tid=$colletion[lastpost]&goto=lastpost#lastpost" class="xi2"><!--{echo cutstr($colletion[lastsubject], 30)}--></a> <cite><!--{date($colletion['lastposttime'])}--> <!--{if $colletion['lastposter']}-->$colletion['lastposter']<!--{else}-->$_G[setting][anonymoustext]<!--{/if}--></cite>
+											<a href="forum.php?mod=redirect&tid=$colletion[lastpost]&goto=lastpost#lastpost" class="xi2"><!--{echo cutstr($colletion[lastsubject], 30)}--></a> <cite><!--{date($colletion['lastposttime'])}--> <!--{if $colletion['lastposter']}-->$colletion['lastposter']<!--{else}-->{lang anonymous}<!--{/if}--></cite>
 										<!--{else}-->
 											<a href="forum.php?mod=redirect&tid=$colletion[lastpost]&goto=lastpost#lastpost">{lang forum_lastpost}: <!--{date($colletion['lastposttime'])}--></a>
 										<!--{/if}-->
@@ -242,7 +242,7 @@
 										<a href="$forumurl" class="xi2">{lang url_link}</a>
 									<!--{elseif is_array($forum['lastpost'])}-->
 										<!--{if $forumcolumns < 3}-->
-											<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost" class="xi2">$forum[lastpost][subject]</a> <cite><time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time> <!--{if $forum['lastpost']['author']}-->$forum['lastpost']['author']<!--{else}-->$_G[setting][anonymoustext]<!--{/if}--></cite>
+											<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost" class="xi2">$forum[lastpost][subject]</a> <cite><time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time> <!--{if $forum['lastpost']['author']}-->$forum['lastpost']['author']<!--{else}-->{lang anonymous}<!--{/if}--></cite>
 										<!--{else}-->
 											<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost">{lang forum_lastpost}: <time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time></a>
 										<!--{/if}-->
@@ -272,7 +272,7 @@
 										<!--{if $forum['redirect']}-->
 											<a href="$forumurl">{lang url_link}</a>
 										<!--{elseif is_array($forum['lastpost'])}-->
-											<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost">$forum[lastpost][subject]</a><cite class="xg2 xs0"><time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time> <!--{if $forum['lastpost']['author']}-->$forum['lastpost']['author']<!--{else}-->$_G[setting][anonymoustext]<!--{/if}--></cite>
+											<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost">$forum[lastpost][subject]</a><cite class="xg2 xs0"><time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time> <!--{if $forum['lastpost']['author']}-->$forum['lastpost']['author']<!--{else}-->{lang anonymous}<!--{/if}--></cite>
 										<!--{else}-->
 											{lang never}
 										<!--{/if}-->
@@ -335,7 +335,7 @@
 								<a href="$forumurl" class="xi2">{lang url_link}</a>
 							<!--{elseif is_array($forum['lastpost'])}-->
 								<!--{if $cat['forumcolumns'] < 3}-->
-								<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost">$forum[lastpost][subject]</a> <cite><time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time> <!--{if $forum['lastpost']['author']}-->$forum['lastpost']['author']<!--{else}-->$_G[setting][anonymoustext]<!--{/if}--></cite>
+								<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost">$forum[lastpost][subject]</a> <cite><time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time> <!--{if $forum['lastpost']['author']}-->$forum['lastpost']['author']<!--{else}-->{lang anonymous}<!--{/if}--></cite>
 								<!--{else}-->
 									<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost">{lang forum_lastpost}: <time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time></a>
 								<!--{/if}-->
@@ -372,7 +372,7 @@
 									<!--{if $forum['redirect']}-->
 										<a href="$forumurl">{lang url_link}</a>
 									<!--{elseif is_array($forum['lastpost'])}-->
-										<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost">$forum[lastpost][subject]</a><cite class="xg2"><time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time> <!--{if $forum['lastpost']['author']}-->$forum['lastpost']['author']<!--{else}-->$_G[setting][anonymoustext]<!--{/if}--></cite>
+										<a href="forum.php?mod=redirect&tid=$forum[lastpost][tid]&goto=lastpost#lastpost">$forum[lastpost][subject]</a><cite class="xg2"><time data-local-timestamp="$forum[lastpost][dbdateline]">$forum[lastpost][dateline]</time> <!--{if $forum['lastpost']['author']}-->$forum['lastpost']['author']<!--{else}-->{lang anonymous}<!--{/if}--></cite>
 									<!--{else}-->
 										{lang never}
 									<!--{/if}-->
@@ -460,7 +460,7 @@
 									<dd>
 									<!--{if $colletion['lastpost']}-->
 										<!--{if $forumcolumns < 3}-->
-											<a href="forum.php?mod=redirect&tid=$colletion[lastpost]&goto=lastpost#lastpost" class="xi2"><!--{echo cutstr($colletion[lastsubject], 30)}--></a> <cite><!--{date($colletion['lastposttime'])}--> <!--{if $colletion['lastposter']}-->$colletion['lastposter']<!--{else}-->$_G[setting][anonymoustext]<!--{/if}--></cite>
+											<a href="forum.php?mod=redirect&tid=$colletion[lastpost]&goto=lastpost#lastpost" class="xi2"><!--{echo cutstr($colletion[lastsubject], 30)}--></a> <cite><!--{date($colletion['lastposttime'])}--> <!--{if $colletion['lastposter']}-->$colletion['lastposter']<!--{else}-->{lang anonymous}<!--{/if}--></cite>
 										<!--{else}-->
 											<a href="forum.php?mod=redirect&tid=$colletion[lastpost]&goto=lastpost#lastpost">{lang forum_lastpost}: <!--{date($colletion['lastposttime'])}--></a>
 										<!--{/if}-->

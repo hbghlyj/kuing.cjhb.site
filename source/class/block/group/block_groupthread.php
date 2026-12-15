@@ -359,7 +359,7 @@ class block_groupthread extends discuz_block {
 				'fields' => [
 					'fulltitle' => str_replace('\\\'', '&#39;', addslashes($data['subject'])),
 					'icon' => 'forum/'.$data['icon'],
-					'author' => $data['author'] ? $data['author'] : $_G['setting']['anonymoustext'],
+					'author' => $data['author'] ? $data['author'] : lang('template', 'anonymous'),
 					'authorid' => $data['author'] ? $data['authorid'] : 0,
 					'avatar' => avatar(($data['author'] ? $data['authorid'] : 0), 'small', true, false, $_G['setting']['ucenterurl'], avatarapi: true),
 					'avatar_middle' => avatar(($data['author'] ? $data['authorid'] : 0), 'middle', true, false, $_G['setting']['ucenterurl'], avatarapi: true),
