@@ -95,7 +95,10 @@ new Crawler({
                             .find("div.quote > blockquote")
                             .has('span[style*="font-size:small"]:first-child')
                             .remove();
-                        const content = $(a).find("td.t_f").text().trim();
+                        const postBody = $(a).find("td.t_f");
+                        // text() flattens adjacent cells and rows without separators.
+                        postBody.find("td, th").append(" ");
+                        const content = postBody.text().trim();
                         if (content != "") {
                             records.push({
                                 objectID: $(a).prop("id").slice(3),
