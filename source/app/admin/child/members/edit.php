@@ -72,7 +72,10 @@ if(!submitcheck('editsubmit')) {
 	require_once libfile('function/editor');
 
 	$styleselect = "<select name=\"styleidnew\">\n<option value=\"\">{$lang['use_default']}</option>";
-	foreach(table_common_style::t()->fetch_all_data() as $style) {
+	foreach(table_common_style::t()->fetch_all_data(true, 1) as $style) {
+		if(trim($style['directory'], './') === 'template/discuzx5') {
+			continue;
+		}
 		$styleselect .= "<option value=\"{$style['styleid']}\" ".($style['styleid'] == $member['styleid'] ? 'selected="selected"' : '').">{$style['name']}</option>\n";
 	}
 	$styleselect .= '</select>';

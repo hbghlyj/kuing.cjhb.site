@@ -16,7 +16,7 @@ $data = [[
   ],[
     'styleid' => '2',
     'name' => 'X5模版',
-    'available' => '1',
+    'available' => '0',
     'templateid' => '2',
     'extstyle' => '',
     'version' => '',

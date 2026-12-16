@@ -1026,6 +1026,13 @@ class discuz_application extends discuz_base {
 	}
 
 	public function _init_style() {
+		$directories = $this->var['setting']['style_directories'] ?? [];
+		$retiredStyles = $this->var['setting']['retired_x5_styles'] ?? [(int)($directories['./template/discuzx5'] ?? 0)];
+		$defaultStyle = (int)($directories['./template/default'] ?? 1);
+		if(!defined('IN_ADMINCP') && !empty($this->var['cookie']['styleid']) && in_array((int)$this->var['cookie']['styleid'], $retiredStyles, true)) {
+			$this->var['cookie']['styleid'] = $defaultStyle;
+			dsetcookie('styleid', $defaultStyle, 31536000);
+		}
 		if(defined('IN_MOBILE')) {
 			$mobile = max(1, intval(IN_MOBILE));
 			if($mobile && $this->var['setting']['styleid2']) {
@@ -1050,6 +1057,9 @@ class discuz_application extends discuz_base {
 		}
 
 		$styleid = intval($styleid);
+		if(!defined('IN_ADMINCP') && in_array($styleid ?: (int)$this->var['setting']['styleid'], $retiredStyles, true)) {
+			$styleid = $defaultStyle;
+		}
 
 		if($styleid && $styleid != $this->var['setting']['styleid']) {
 			loadcache('style_'.$styleid);

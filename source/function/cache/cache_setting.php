@@ -294,13 +294,15 @@ function build_cache_setting() {
 		}
 	}
 
-	$data['styles'] = [];
-	foreach(table_common_style::t()->fetch_all_data(false, 1) as $style) {
-		$data['styles'][$style['styleid']] = dhtmlspecialchars($style['name']);
-	}
-	$data['style_directories'] = [];
-	foreach(table_common_style::t()->fetch_all_data(true, 1) as $style) {
-		$data['style_directories'][$style['directory']] = $style['styleid'];
+	$data['styles'] = $data['style_directories'] = $data['retired_x5_styles'] = [];
+	foreach(table_common_style::t()->fetch_all_data(true) as $style) {
+		$directory = trim($style['directory'], './');
+		if($directory === 'template/discuzx5') {
+			$data['retired_x5_styles'][] = (int)$style['styleid'];
+		} elseif($style['available']) {
+			$data['styles'][$style['styleid']] = dhtmlspecialchars($style['name']);
+			$data['style_directories'][$style['directory']] = $style['styleid'];
+		}
 	}
 
 	$exchcredits = [];
@@ -348,13 +350,15 @@ function build_cache_setting() {
 		}
 	}
 
-	$data['styles'] = [];
-	foreach(table_common_style::t()->fetch_all_data(false, 1) as $style) {
-		$data['styles'][$style['styleid']] = dhtmlspecialchars($style['name']);
-	}
-	$data['style_directories'] = [];
-	foreach(table_common_style::t()->fetch_all_data(true, 1) as $style) {
-		$data['style_directories'][$style['directory']] = $style['styleid'];
+	$data['styles'] = $data['style_directories'] = $data['retired_x5_styles'] = [];
+	foreach(table_common_style::t()->fetch_all_data(true) as $style) {
+		$directory = trim($style['directory'], './');
+		if($directory === 'template/discuzx5') {
+			$data['retired_x5_styles'][] = (int)$style['styleid'];
+		} elseif($style['available']) {
+			$data['styles'][$style['styleid']] = dhtmlspecialchars($style['name']);
+			$data['style_directories'][$style['directory']] = $style['styleid'];
+		}
 	}
 
 	$exchcredits = [];
