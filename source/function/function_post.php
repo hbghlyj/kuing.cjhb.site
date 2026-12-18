@@ -709,15 +709,16 @@ function messagecutstr($message, $length = 0, $dot = ' ...', $html = false) {
 	}
 	$language = lang('forum/misc');
 	loadcache(array('bbcodes_display', 'bbcodes', 'smileycodes', 'smilies', 'smileytypes', 'domainwhitelist'));
-	$bbcodes = 'b|i|u|p|color|backcolor|size|font|align|list|indent|float|table|tr|th|td|hr';
+	$bbcodesPlain = 'b|s|i|u|indent|hr';
+	$bbcodesParameterized = 'p|color|backcolor|size|font|align|list|float|table|tr|th|td';
 	$bbcodesclear = 'tikz|asy|email|code|free|img|attach|media|audio|groupid|payto'.(!empty($_G['cache']['bbcodes_display'][$_G['groupid']]) ? '|'.implode('|', array_keys($_G['cache']['bbcodes_display'][$_G['groupid']])) : '');
 	$str = preg_replace(array(
 			"/\[hide=?\d*\](.*?)\[\/hide\]/is",
 			"/\[quote\](.*?)\[\/quote\]/si",
 			"/\[url=?.*?\](.+?)\[\/url\]/si",
 			"/\[($bbcodesclear)(=.*?)?\].+?\[\/\\1\]/si",
-			"/\[($bbcodes)(=.*?)?\]/i",
-			"/\[\/($bbcodes)\]/i"
+			"/(?<!\\\\)\[(?:$bbcodesPlain|(?:$bbcodesParameterized)(?:=[^\[\]\r\n]*)?)\]/i",
+			"/(?<!\\\\)\[\/(?:$bbcodesPlain|$bbcodesParameterized)\]/i"
 		), array(
 			$language['post_hidden'],
 			'',

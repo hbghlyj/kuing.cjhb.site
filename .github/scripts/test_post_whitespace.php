@@ -39,3 +39,21 @@ if(count($cells[1]) !== 3) throw new RuntimeException('Unexpected post body bran
 foreach($cells[1] as $cell) {
 	if(str_contains($cell, "\n") || str_contains($cell, "\r")) throw new RuntimeException('Template newline inside pre-wrap post cell');
 }
+
+define('IN_DISCUZ', true);
+define('HOOKTYPE', 'hookscript');
+function lang($name) { return ['post_hidden' => 'hidden']; }
+function loadcache($names) {}
+$_G = ['groupid' => 1, 'cache' => ['smilies' => ['searcharray' => []]], 'setting' => ['plugins' => ['func' => [HOOKTYPE => ['discuzcode' => false]]]]];
+require $root.'/source/function/function_post.php';
+$formula = 'Denote by $U$ the open square \[U=\{x:|x_1|<1\}\] Define';
+foreach([
+	[$formula, $formula],
+	['[U=literal] [b=value] [hr=2]', '[U=literal] [b=value] [hr=2]'],
+	['[b]bold[/b] [u]underline[/u] [s]strike[/s]', 'bold underline strike'],
+	['[color=#fff]white[/color] [table=98%][tr][td]cell[/td][/tr][/table]', 'white cell'],
+	['[hide]secret[/hide] visible', 'hidden visible'],
+] as [$input, $expected]) {
+	if(messagecutstr($input) !== $expected) throw new RuntimeException('Excerpt conversion failed: '.$input);
+}
+echo "Excerpt delimiters and BBCode parameter checks passed\n";
