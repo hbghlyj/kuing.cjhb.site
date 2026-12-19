@@ -5,16 +5,18 @@ https://www.discuz.vip
 */
 /* ----------- 版主管理  modlayer modcount------------------- */
 
-#mdly { position: absolute; right: 0; padding: 0 15px; width: 250px; height: 100px; background: #FFF; background: linear-gradient(0deg, #FFF 68%, #E8EFF5 68%); line-height: 32px; overflow: hidden; border-radius: 5px; box-shadow: 0 0 5px #999; }
+#mdly { position: absolute; z-index: 100; right: 0; width: max-content; max-width: min(100%, 24em); background: #FFF; line-height: 32px; overflow: hidden; border-radius: 5px; box-shadow: 0 0 5px #999; }
 	#mdly a { color: #06C; }
-	#mdly .cp { position: absolute; top: 0; right: 0; width: 35px; height: 32px; line-height: 32px; font-size: 20px; text-align: center; color: #555; overflow: hidden; text-decoration: none; }
-		#mdly .cp:before { content: "\f127"; font-family: dzicon; }
-	#mdly label { position: absolute; top: 0; right: 40px; }
+	#mdly .mdly-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 0 10px 0 15px; background: #E8EFF5; }
+	#mdly > p { padding: 0 15px; }
+	#mdly .cp { margin-left: auto; flex: 0 0 25px; line-height: 32px; font-size: 0; text-align: center; color: #555; text-decoration: none; }
+		#mdly .cp:before { content: "\f127"; font-family: dzicon; font-size: 20px; }
+	#mdly .mdly-header label { white-space: nowrap; }
 	#mdly h6 { line-height: 32px; }
 		#mdly h6 strong { margin: 0 3px; color: {NOTICETEXT}; }
 	#mdly.cpd { padding: 0; width: 35px; height: 32px; border: none; background: {NOTICETEXT}; }
-		#mdly.cpd h6 { padding-top: 40px; }
-		#mdly.cpd .cp { display: none; }
+		#mdly.cpd .mdly-header { padding: 0; background: none; }
+		#mdly.cpd h6 span, #mdly.cpd label, #mdly.cpd .cp, #mdly.cpd > p { display: none; }
 		#mdly.cpd #mdct { display: block; position: absolute; margin: 0; left: 3px; top: 0; z-index: 999; width: 32px; height: 32px; color: #FFF; text-align: center; cursor: pointer; }
 	.pg_viewthread #mdly { margin: 20px 0 0 10px; padding: 0; width: 200px; height: auto; background: none; border-radius: 0; box-shadow: none; }
 

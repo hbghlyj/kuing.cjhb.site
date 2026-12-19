@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Moderator popup layout test</title>
+<style>
+@font-face { font-family: dzicon; src: url('../../../static/image/common/dzicon.woff2'); }
+:root { --dz-ahot: #c44; --dz-bgb: #faf8f3; --dz-borderb: #ddd; --dz-radius-m: 6px; }
+body { font: 16px Verdana, system-ui; }
+h6, p, .pc { margin: 0; padding: 0; }
+h6 { font-size: 1.05em; }
+.pipe { margin: 0 5px; }
+#stage { position: relative; height: 220px; margin: 20px; outline: 1px dashed #aaa; }
+.thread-card { position: relative; z-index: 1; height: 48px; background: #fff; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 4px; }
+.thread-card + .thread-card { height: 150px; }
+#stage #mdly { top: 12px; }
+</style>
+<link id="theme" rel="stylesheet">
+<div id="stage">
+    <div class="thread-card">Sticky thread</div>
+    <div class="thread-card">Adjacent thread</div>
+    <div id="mdly">
+        <div class="mdly-header">
+            <h6><span>Selected</span><strong id="mdct" onclick="this.closest('#mdly').className='';">3</strong><span>posts: </span></h6>
+            <label><input type="checkbox" class="pc">Select All</label>
+            <a class="cp" href="#" onclick="this.closest('#mdly').className='cpd'; return false;">Minimize</a>
+        </div>
+        <p><strong><a href="#">Delete</a></strong><span class="pipe">|</span> <strong><a href="#">Move</a></strong><span class="pipe">|</span> <strong><a href="#">Category</a></strong></p>
+        <p><a href="#">Sticky</a> <a href="#">Digest</a> <a href="#">Highlight</a><span class="pipe">|</span> <a href="#">Bump, Down</a> <a href="#">Close/Open</a></p>
+    </div>
+</div>
+<pre id="results"></pre>
+<script>
+const stage = document.querySelector('#stage');
+const popup = document.querySelector('#mdly');
+const sheet = document.querySelector('#theme');
+const results = document.querySelector('#results');
+const rect = el => el.getBoundingClientRect();
+const inside = (inner, outer) => inner.left >= outer.left - 1 && inner.right <= outer.right + 1 && inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1;
+const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+async function test() {
+    for (const theme of ['default', 'discuz_blog']) {
+        await new Promise(resolve => {
+            sheet.onload = resolve;
+            sheet.href = '../../../template/' + theme + '/common/forum_moderator.css';
+        });
+        for (const width of [600, 280]) {
+            stage.style.width = width + 'px';
+            const header = [...popup.querySelector('.mdly-header').children].map(rect);
+            const actions = [...popup.querySelectorAll('p a')].flatMap(a => [...a.getClientRects()]);
+            const popupRect = rect(popup), stageRect = rect(stage);
+            const expanded = popupRect.left >= stageRect.left - 1 && popupRect.right <= stageRect.right + 1 && header.every(r => inside(r, popupRect)) && !header.some((r, i) => header.slice(i + 1).some(s => overlaps(r, s))) && actions.every(r => inside(r, popupRect));
+            const unobstructed = actions.every(r => popup.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)));
+            popup.querySelector('.cp').click();
+            const minimized = rect(popup).width <= 37 && rect(popup).height <= 34 && inside(rect(popup.querySelector('#mdct')), rect(popup));
+            popup.querySelector('#mdct').click();
+            const restored = !popup.className && rect(popup).width > 37;
+            results.textContent += `${theme} ${width}px: expanded=${expanded} unobstructed=${unobstructed} minimized=${minimized} restored=${restored}\n`;
+        }
+    }
+    document.title = results.textContent.includes('false') ? 'FAIL' : 'PASS';
+    stage.style.width = '600px';
+}
+test();
+</script>
+</html>
