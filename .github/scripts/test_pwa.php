@@ -1,9 +1,13 @@
 <?php
 define('IN_DISCUZ', true);
+require 'source/class/class_i18n.php';
+function getglobal($key) {
+	return $key === 'setting/i18n_default' ? 'EN' : null;
+}
 function dheader($header) {
 	if($header !== 'Content-Type: application/manifest+json; charset=utf-8') throw new RuntimeException('Incorrect manifest content type');
 }
-$_G = ['setting' => ['bbname' => 'Math &amp; "Forum"']];
+$_G = ['setting' => ['bbname' => '{"SC":"Math CN","EN":"Math &amp; \\"Forum\\""}', 'i18n_default' => 'EN']];
 ob_start();
 require 'source/app/misc/module/pwa.php';
 $manifest = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
