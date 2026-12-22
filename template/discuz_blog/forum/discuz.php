@@ -502,44 +502,7 @@
 				<!--{if !empty($_G['setting']['search']['forum']['status'] && $_G['setting']['guidestatus'])}--><!--{if empty($_G['setting']['grid']['showgrid']) && $_G['uid'] && $_G['setting']['forumstatus']}--><span class="pipe">|</span><!--{/if}--><a href="forum.php?mod=guide&view=new" title="{lang show_newthreads}" class="xi2">{lang show_newthreads}</a><!--{/if}-->
 			</div>
 		</div>
-			<!--{if $_G['setting']['whosonlinestatus']}-->
-				<div class="bm_h">
-				<!--{if $detailstatus || empty($_G['setting']['sessionclose'])}-->
-					<span class="o"><a href="#online" onclick="return toggleOnlinePanel('online_index_panel', 'onlineindex', this, '{lang online_list_load_error}');" title="{lang spread}"><em class="<!--{if $detailstatus}-->tg_no<!--{else}-->tg_yes<!--{/if}-->" title="{lang spread}"></em></a></span>
-				<!--{/if}-->
-				<!--{if $detailstatus}-->
-					<h3>
-						<strong><a href="home.php?mod=space&do=friend&view=online&type=member">{lang onlinemember}</a></strong>
-						<span class="xs1">- <strong id="whosonline_count_total">$onlinenum</strong> {lang onlines}
-						<span id="whosonline_member_segment"<!--{if !$membercount}--> style="display:none"<!--{/if}-->>- <strong id="whosonline_count_member">$membercount</strong> {lang index_members}<span id="whosonline_invisible_segment"<!--{if !$invisiblecount}--> style="display:none"<!--{/if}-->>(<strong id="whosonline_count_invisible">$invisiblecount</strong> {lang index_invisibles})</span>,</span>
-						<span id="whosonline_guest_segment"<!--{if !$guestcount}--> style="display:none"<!--{/if}-->><strong id="whosonline_count_guest">$guestcount</strong> {lang index_guests}</span>
-						</span>
-					</h3>
-				<!--{else}-->
-					<h3>
-						<strong><a href="home.php?mod=space&do=friend&view=online&type=member">{lang onlinemember}</a></strong>
-						<span class="xs1">- {lang total} <strong>$onlinenum</strong> {lang onlines}
-						<!--{if $membercount}-->- <strong>$membercount</strong> {lang index_members},<strong>$guestcount</strong> {lang index_guests}<!--{/if}-->
-						</span>
-					</h3>
-				<!--{/if}-->
-				</div>
-			<!--{if $_G['setting']['whosonlinestatus']}-->
-				<dl id="online_index_panel" class="bm_c" data-expanded="<!--{if $detailstatus}-->1<!--{else}-->0<!--{/if}-->"<!--{if !$detailstatus}--> hidden<!--{/if}--> >
-					<ul class="cl ptm pbm bbda">$_G[cache][onlinelist][legend]</ul>
-						<dd class="ptm pbm cl">
-							<ul id="whosonline_list_container" class="cl">
-								<li style="width: auto">{lang m_loading}</li>
-							</ul>
-					</dd>
-				</dl>
-				<script>
-					if(document.getElementById('online_index_panel').getAttribute('data-expanded') == '1') {
-						toggleOnlinePanel('online_index_panel', 'onlineindex', null, '{lang online_list_load_error}');
-					}
-				</script>
-			<!--{/if}-->
-			<!--{/if}-->
+			<!--{template forum/index_online_panel}-->
 			</div>
 		<!--{/if}-->
 

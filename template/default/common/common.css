@@ -154,7 +154,7 @@ Last Modify:	Pony
 */
 	.cl:after { content: ""; display: table; clear: both; }
 	.stealth-status-icon { display: inline-block; width: 12px; height: 12px; margin-right: 3px; vertical-align: -1px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; }
-	#onlinelist .cl li a:last-child { color: revert; }
+	#online_index_panel .cl li a:last-child { color: revert; }
 /*
 	元素获取焦点时隐藏外边框
 */

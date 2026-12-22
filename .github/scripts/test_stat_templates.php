@@ -23,11 +23,27 @@ function lang($file, $key = null) {
 }
 
 foreach (['EN', 'SC', 'TC'] as $locale) {
-    foreach (['forum/stat_main', 'forum/stat_memberlist', 'forum/stat_team', 'forum/stat_trade', 'forum/stat_misc', 'forum/stat_misc_export', 'home/misc_stat'] as $file) {
+    foreach (['forum/stat_main', 'forum/stat_memberlist', 'forum/stat_team', 'forum/stat_trade', 'forum/stat_misc', 'forum/stat_misc_export', 'home/misc_stat', 'forum/index_online_panel'] as $file) {
         $compiler = new template();
         $compiled = $compiler->parse_template('template/default/'.$file.'.htm', 1, '', $file);
         token_get_all($compiled, TOKEN_PARSE);
         if (preg_match('/![a-z_]+!/', $compiled, $missing)) throw new RuntimeException($locale.' '.$file.': missing language '.$missing[0]);
+        if ($file === 'forum/index_online_panel') {
+            $_G = ['setting' => ['whosonlinestatus' => 1, 'sessionclose' => 0], 'cache' => ['onlinelist' => ['legend' => '']]];
+            $onlinenum = $membercount = 1;
+            $guestcount = $invisiblecount = 0;
+            foreach ([false, true] as $detailstatus) {
+                ob_start();
+                eval('?>'.$compiled);
+                $html = ob_get_clean();
+                if (!preg_match('/id="online_index_panel"[^>]*data-expanded="'.(int)$detailstatus.'"([^>]*)>/', $html, $panel)
+                    || str_contains($panel[1], 'hidden') === $detailstatus
+                    || !str_contains($html, 'id="whosonline_count_invisible"')
+                    || !str_contains($html, 'id="whosonline_list_container"')) {
+                    throw new RuntimeException($locale.' online panel markup is inconsistent with its expanded state');
+                }
+            }
+        }
         if ($file === 'forum/stat_misc_export') {
             $op = 'modworks';
             $uid = 0;
@@ -45,4 +61,9 @@ foreach (['EN', 'SC', 'TC'] as $locale) {
         }
     }
 }
-echo "Statistics templates compile in EN, SC and TC\n";
+foreach (['template/default/forum/discuz.htm', 'template/discuz_blog/forum/discuz.php'] as $index) {
+    if (!str_contains(file_get_contents($index), '{template forum/index_online_panel}')) {
+        throw new RuntimeException($index.' does not use the shared online member panel');
+    }
+}
+echo "Statistics and online member templates compile in EN, SC and TC\n";
