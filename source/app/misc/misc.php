@@ -19,7 +19,7 @@ $discuz = C::app();
 $modarray = ['seccode', 'secqaa', 'initsys', 'invite', 'faq', 'report',
 	'upload', 'stat', 'ranklist', 'buyinvitecode',
 	'tag', 'diyhelp', 'mobile', 'patch', 'getatuser', 'imgcropper',
-	'userstatus', 'secmobseccode', 'secemailseccode', 'share', 'wechat', 'i18n', 'darkroom', 'image'];
+	'userstatus', 'secmobseccode', 'secemailseccode', 'share', 'wechat', 'i18n', 'darkroom', 'image', 'pwa'];
 
 $modcachelist = [
 	'ranklist' => ['forums', 'diytemplatename'],
@@ -28,7 +28,7 @@ $modcachelist = [
 $mod = getgpc('mod');
 $mod = (empty($mod) || !in_array($mod, $modarray)) ? 'error' : $mod;
 
-if(in_array($mod, ['seccode', 'secqaa', 'initsys', 'faq', 'upload', 'mobile', 'secmobseccode', 'secemailseccode'])) {
+if(in_array($mod, ['seccode', 'secqaa', 'initsys', 'faq', 'upload', 'mobile', 'secmobseccode', 'secemailseccode', 'pwa'])) {
 	define('ALLOWGUEST', 1);
 }
 
@@ -40,6 +40,11 @@ if(isset($modcachelist[$mod])) {
 $discuz->cachelist = $cachelist;
 
 switch($mod) {
+	case 'pwa':
+		$discuz->init_user = false;
+		$discuz->init_misc = false;
+		// The manifest is public site metadata, not a visitor session.
+		// Fall through to skip session and cron initialization.
 	case 'secqaa':
 	case 'userstatus':
 	case 'seccode':
@@ -57,6 +62,8 @@ if($discuz->init_session && isset($_GET['mod']) && !in_array($_GET['mod'], ['tag
 }
 
 define('CURMODULE', $mod);
-runhooks();
+if($mod !== 'pwa') {
+	runhooks();
+}
 
 require_once appfile('module/'.$mod);

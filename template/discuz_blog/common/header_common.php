@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="{echo lang_attr();}">
 	<head>
+	<!--{subtemplate common/header_pwa}-->
 	<title><!--{if !empty($navtitle)}-->$navtitle - <!--{/if}--><!--{if empty($nobbname)}--> $_G['setting']['bbname']<!--{/if}--></title>
 	<!--{hook/global_meta}-->
 	<!--{if !IS_ROBOT}--><!--{subtemplate common/header_mathjax}--><!--{/if}-->

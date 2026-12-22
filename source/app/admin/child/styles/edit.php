@@ -331,7 +331,7 @@ if(!submitcheck('editsubmit')) {
 	if($_GET['newcvar'] && $_GET['newcsubst']) {
 		if(table_common_stylevar::t()->check_duplicate($id, $_GET['newcvar'])) {
 			cpmsg('styles_edit_variable_duplicate', '', 'error');
-		} elseif(!preg_match("/^[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*$/", $_GET['newcvar'])) {
+		} elseif(!preg_match("/^[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*$/", $_GET['newcvar']) || stylevar_name_is_reserved($_GET['newcvar']) || str_contains($_GET['newcsubst'], '<?') || str_contains($_GET['newcsubst'], '?>')) {
 			cpmsg('styles_edit_variable_illegal', '', 'error');
 		}
 		$newcvar = strtolower($_GET['newcvar']);
@@ -463,4 +463,3 @@ if(!submitcheck('editsubmit')) {
 	cpmsg('styles_edit_succeed', 'action=styles&operation=edit&id='.$id.'&anchor='.$anchor, 'succeed');
 
 }
-	

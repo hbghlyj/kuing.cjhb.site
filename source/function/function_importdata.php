@@ -69,6 +69,11 @@ function import_styles($ignoreversion = 1, $dir = '', $restoreid = 0, $updatecac
 		if(empty($ignoreversion) && !versioncompatible($stylearray['version'])) {
 			cpmsg('styles_import_version_invalid', 'action=styles', 'error', ['cur_version' => $stylearray['version'], 'set_version' => $_G['setting']['version']]);
 		}
+		foreach($stylearray['style'] as $variable => $substitute) {
+			if(stylevar_name_is_reserved($variable) && $variable !== 'imgdir') {
+				cpmsg('styles_edit_variable_illegal', 'action=styles', 'error');
+			}
+		}
 		$styleidnew = 0;
 		if(!$restoreid) {
 			$renamed = 0;
@@ -216,7 +221,7 @@ function import_styles($ignoreversion = 1, $dir = '', $restoreid = 0, $updatecac
 			if($applySiteSettings && $setdefault) {
 				$stylearray['setting']['styleid'] = $styleidnew;
 			}
-			if($applySiteSettings && !empty($stylearray['setting']) && is_array($stylearray['setting'])) {
+			if($dir && $applySiteSettings && !empty($stylearray['setting']) && is_array($stylearray['setting'])) {
 				table_common_setting::t()->update_batch($stylearray['setting']);
 			}
 		}

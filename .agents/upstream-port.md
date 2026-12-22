@@ -1,5 +1,19 @@
 # MitFrame Port Checkpoint
 
+## Selective port through 613e2d48
+
+- Reviewed `43c4b6b5..613e2d48`; next comparison starts after `613e2d48`.
+- Ported portal block push permission checks, credit formula validation,
+  reserved style-variable checks, template directory confinement, and the
+  restriction on site settings imported from uploaded style files.
+- Adapted thumbnail EXIF orientation, centered integer crop geometry, and
+  two-stage resampling. Orientation is limited to thumbnail generation so
+  existing explicit crop and watermark operations retain their coordinates.
+  Preserved PNG transparency and the existing animated-image handling.
+- The upstream PWA and WeChat settings handlers are absent in the fork.
+  PWA installability is a separate change; the upstream offline page cache
+  and WeChat integration are not imported.
+
 ## 20261215 selective port
 
 - Reviewed `a1d9cd80..43c4b6b5`; next comparison starts after `43c4b6b5`.
