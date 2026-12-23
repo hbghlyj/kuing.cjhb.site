@@ -100,7 +100,7 @@ showformfooter();
 showformheader('members&operation=pm', '', 'pmform');
 showhiddenfields(['uid' => $uid > 0 ? $uid : '', 'username' => $username, 'page' => $page]);
 showtableheader('members_pm', 'fixpadding');
-showsubmit('pmsubmit', 'delete', '', '', $multipage, true, "onclick=\"return confirm('".cplang('members_pm_delete_confirm')."');\"");
+showsubmit('pmsubmit', 'delete', '', '', $multipage, false, "onclick=\"return confirm('".cplang('members_pm_delete_confirm')."');\"");
 showtablerow('class="header"', ['', 'class="td24"', 'class="td25"', '', '', 'class="td23"'], [
 	'<input type="checkbox" class="checkbox" name="chkall" onclick="checkAll(\'prefix\', this.form, \'deleteplid\')">',
 	cplang('members_pm_type'), cplang('members_pm_members'), cplang('members_pm_subject'), cplang('members_pm_summary'), cplang('members_pm_messages'),

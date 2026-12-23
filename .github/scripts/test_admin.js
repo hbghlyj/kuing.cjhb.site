@@ -157,11 +157,22 @@ const { trackDocumentRequests, waitForDocumentCancellation } = require('./reques
         await page.waitForLoadState('networkidle');
         const pmSearch = page.locator('form[name="pmsearchform"]');
         await pmSearch.locator('input[name="uid"]').fill(pmTargetUid);
-        await Promise.all([
-            page.waitForURL(url => url.searchParams.get('action') === 'members' && url.searchParams.get('operation') === 'pm' && url.searchParams.get('uid') === pmTargetUid),
-            pmSearch.locator('input[name="searchsubmit"]').click(),
-        ]);
-        await page.waitForLoadState('networkidle');
+        let unexpectedPmDialog = false;
+        const dismissPmDialog = async dialog => {
+            unexpectedPmDialog = true;
+            await dialog.dismiss();
+        };
+        page.on('dialog', dismissPmDialog);
+        try {
+            await Promise.all([
+                page.waitForURL(url => url.searchParams.get('action') === 'members' && url.searchParams.get('operation') === 'pm' && url.searchParams.get('uid') === pmTargetUid),
+                pmSearch.locator('input[name="uid"]').press('Enter'),
+            ]);
+            await page.waitForLoadState('networkidle');
+            assert.ok(!unexpectedPmDialog, 'Pressing Enter in the PM search opened a deletion confirmation.');
+        } finally {
+            page.off('dialog', dismissPmDialog);
+        }
         const pmForm = page.locator('form[name="pmform"]');
         assert.strictEqual(await pmForm.count(), 1, 'Assertion Error: AdminCP private-message management form did not render.');
         const pmCheckbox = pmForm.locator(`input[name="deleteplid[]"][value="${pmPlid}"]`);

@@ -209,17 +209,20 @@ function entersubmit(e, name) {
 		return false;
 	}
 	e = e ? e : event;
-	if (e.keyCode != 13) {
+	if (e.keyCode != 13 || e.defaultPrevented || e.isComposing) {
 		return;
 	}
-	var tag = e.target.tagName;
-	if (tag != 'TEXTAREA') {
-		doane(e);
-		if ($('submit_' + name).offsetWidth) {
-			$('formscrolltop').value = document.documentElement.scrollTop;
-			$('submit_' + name).click();
-		}
+	var input = e.target;
+	var submit = $('submit_' + name);
+	if (input.tagName !== 'INPUT' || !/^(text|search|password|email|url|tel|number)$/.test(input.type) || !submit || !submit.form || input.form !== submit.form || !submit.offsetWidth || submit.disabled) {
+		return;
 	}
+	doane(e);
+	var scrolltop = submit.form.elements.namedItem('scrolltop');
+	if (scrolltop) {
+		scrolltop.value = document.documentElement.scrollTop;
+	}
+	submit.click();
 }
 
 function parsetag(tag) {
