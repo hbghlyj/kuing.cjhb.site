@@ -25,4 +25,9 @@ foreach(['template/default/common/header_common.htm', 'template/discuz_blog/comm
 		throw new RuntimeException('Missing manifest in '.$header);
 	}
 }
+// The mobile template resolver prefixes subtemplate names with touch/.
+if(!is_file('template/default/touch/common/header_pwa.htm')
+	|| trim(file_get_contents('template/default/touch/common/header_pwa.htm')) !== trim(file_get_contents('template/default/common/header_pwa.htm'))) {
+	throw new RuntimeException('Touch PWA subtemplate missing or inconsistent with desktop');
+}
 echo "PWA manifest and icons passed\n";
