@@ -1858,7 +1858,7 @@ Last Modify:	Pony
 		.pgb a { padding-left: 15px; }
 			.pgb a::before { display: inline-block; margin-right: 5px; content: ""; border-left: 0; border-top: 0.4em solid transparent; border-right: 0.4em solid #666; border-bottom: 0.4em solid transparent; }
 		.pg label { cursor: text; }
-			.pg label .px { padding: 0; width: 25px; height: 16px; line-height: 16px; }
+			.pg label .px { padding: 0; box-sizing: border-box; width: calc(var(--page-digits, 2) * 1ch + 2.5em); height: 16px; line-height: 16px; }
 	#pgt .pg, #pgt .pgb { margin-top: 5px; }
 /* 用于行动的按钮 button action */
 .bac {margin: 0; padding: 0; width: 70px; height: 30px;line-height: 30px; color: {LINK}; overflow: hidden; text-decoration: none; background: url({IMGDIR}/pg_arw.png) no-repeat 0 0; text-align: center; text-indent: -7px; display: block;}

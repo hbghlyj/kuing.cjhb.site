@@ -104,7 +104,7 @@ class helper_page {
 				$jsurl = $mpurl.(str_contains($mpurl, '{page}') ? '\'.replace(\'{page}\', this.value == 1 ? \'\' : this.value)' : $pagevar.'\'+this.value;').'; doane(event);';
 			}
 
-			$multipage .= ($showpagejump && !$simple && !$ajaxtarget ? '<label><input type="number" min="1" max="'.$pages.'" name="custompage" class="px" size="2" title="'.$lang['pagejumptip'].'" value="'.$curpage.'" onkeydown="if(event.keyCode==13) {window.location=\''.$jsurl.'}"><span title="'.$lang['total'].' '.$pages.' '.$pageunit.'"> / '.$pages.' '.$pageunit.'</span></label>' : '').
+			$multipage .= ($showpagejump && !$simple && !$ajaxtarget ? '<label><input type="number" min="1" max="'.$pages.'" name="custompage" class="px" style="--page-digits:'.strlen((string)$pages).'" title="'.$lang['pagejumptip'].'" value="'.$curpage.'" onkeydown="if(event.keyCode==13) {window.location=\''.$jsurl.'}"><span title="'.$lang['total'].' '.$pages.' '.$pageunit.'"> / '.$pages.' '.$pageunit.'</span></label>' : '').
 				($curpage < $pages && !$simple ? '<a href="'.(self::mpurl($mpurl, $pagevar, $curpage + 1)).$a_name.'" class="nxt"'.$ajaxtarget.'>'.$lang['next'].'</a>' : '').
 				($showkbd && !$simple && $pages > $page && !$ajaxtarget ? '<kbd><input type="number" min="1" max="'.$pages.'" name="custompage" size="3" onkeydown="if(event.keyCode==13) {window.location=\''.$jsurl.'}"></kbd>' : '');
 
