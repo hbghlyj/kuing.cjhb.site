@@ -789,5 +789,6 @@ $lang = [
   'tag_rename_select_one' => 'Select exactly one tag to rename.',
   'tag_rename_not_found' => 'The selected tag no longer exists.',
 	'members_pm_delete_succeed' => 'Deleted {number} private message conversation(s).',
+	'members_pm_not_found' => 'Private message conversation not found.',
 ];
 

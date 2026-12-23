@@ -14,11 +14,56 @@ if(!isfounder()) {
 	cpmsg('noaccess_isfounder', '', 'error');
 }
 
-$uid = intval($_GET['uid']);
-$username = trim($_GET['username']);
+$uid = intval($_GET['uid'] ?? 0);
+$username = trim($_GET['username'] ?? '');
 if($username !== '') {
 	$member = table_common_member::t()->fetch_by_username($username);
 	$uid = $member ? intval($member['uid']) : -1;
+}
+
+$listquery = 'action=members&operation=pm'.($username !== '' ? '&username='.rawurlencode($username) : ($uid > 0 ? '&uid='.$uid : ''));
+$listurl = ADMINSCRIPT.'?'.$listquery;
+
+if(isset($_GET['plid'])) {
+	$plid = intval($_GET['plid']);
+	$listpage = max(1, intval($_GET['listpage'] ?? 1));
+	$thread = $plid > 0 ? DB::fetch_first('SELECT plid, subject FROM %t WHERE plid=%d', ['common_pm_thread', $plid]) : [];
+	if(!$thread) {
+		cpmsg('members_pm_not_found', $listquery.'&page='.$listpage, 'error');
+	}
+
+	$ppp = 50;
+	$count = DB::result_first('SELECT COUNT(*) FROM %t WHERE plid=%d', ['common_pm_message', $plid]);
+	$page = min($page, max(1, (int)ceil($count / $ppp)));
+	$messages = DB::fetch_all('SELECT pmid, authorid, message, dateline FROM %t WHERE plid=%d ORDER BY dateline, pmid LIMIT %d,%d', [
+		'common_pm_message', $plid, ($page - 1) * $ppp, $ppp,
+	]);
+	$authors = table_common_member::t()->fetch_all_username_by_uid(array_unique(array_column($messages, 'authorid')));
+	$multipage = multi($count, $ppp, $page, $listurl.'&plid='.$plid.'&listpage='.$listpage);
+
+	dheader('Cache-Control: private, no-store');
+	shownav('user', 'menu_members_pm');
+	showsubmenu('members_pm_view', [], '<a id="pm-detail-back" href="'.dhtmlspecialchars($listurl.'&page='.$listpage).'">'.cplang('return').'</a>');
+	showtableheader('members_pm_subject', 'fixpadding', 'id="pm-detail"');
+	showtablerow('', 'colspan="3"', '<strong>'.dhtmlspecialchars($thread['subject']).'</strong> (#'.$plid.')');
+	showtablerow('class="header"', ['class="td25"', '', 'class="td25"'], [cplang('author'), cplang('message'), cplang('time')]);
+	foreach($messages as $message) {
+		$authorid = intval($message['authorid']);
+		$author = isset($authors[$authorid]) ? '<a href="home.php?mod=space&uid='.$authorid.'" target="_blank">'.dhtmlspecialchars($authors[$authorid]).'</a> (#'.$authorid.')' : '#'.$authorid;
+		showtablerow('data-pmid="'.intval($message['pmid']).'"', ['', 'style="white-space: pre-wrap; overflow-wrap: anywhere;"', ''], [
+			$author,
+			dhtmlspecialchars($message['message']),
+			dgmdate($message['dateline'], 'Y-m-d H:i:s'),
+		]);
+	}
+	if(!$messages) {
+		showtablerow('', 'colspan="3"', cplang('members_pm_no_messages'));
+	}
+	if($multipage) {
+		showtablerow('', 'colspan="3"', '<div class="cuspages right">'.$multipage.'</div>');
+	}
+	showtablefooter();
+	return;
 }
 
 if(submitcheck('pmsubmit')) {
@@ -39,7 +84,7 @@ foreach($threads as $thread) {
 	$memberids = array_merge($memberids, dintval(explode(',', $thread['memberids']), true));
 }
 $members = $memberids ? table_common_member::t()->fetch_all_username_by_uid(array_unique($memberids)) : [];
-$multipage = multi($count, $ppp, $page, ADMINSCRIPT.'?action=members&operation=pm'.($username !== '' ? '&username='.rawurlencode($username) : ($uid > 0 ? '&uid='.$uid : '')));
+$multipage = multi($count, $ppp, $page, $listurl);
 
 shownav('user', 'menu_members_pm');
 showsubmenu('menu_members_pm');
@@ -71,7 +116,7 @@ foreach($threads as $thread) {
 		implode(', ', $names),
 		dhtmlspecialchars($thread['subject']),
 		dhtmlspecialchars(cutstr(strip_tags($thread['lastsummary']), 120, '...')).'<br><span class="lightfont">'.dgmdate($thread['lastdateline'], 'u').'</span>',
-		intval($thread['messagecount']),
+		intval($thread['messagecount']).' <a href="'.dhtmlspecialchars($listurl.'&plid='.intval($thread['plid']).'&listpage='.$page).'">'.cplang('members_pm_view').'</a>',
 	]);
 }
 if(!$threads) {

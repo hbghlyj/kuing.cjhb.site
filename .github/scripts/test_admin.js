@@ -145,10 +145,13 @@ const { trackDocumentRequests, waitForDocumentCancellation } = require('./reques
         const pmTargetNewpm = execSync(`sudo mysql -u root ultrax -N -s -e "SELECT newpm FROM pre_common_member WHERE uid=${pmTargetUid};"`).toString().trim();
         const pmSubject = `Admin PM fixture ${Date.now()}`;
         const pmMessage = 'Private-message management cleanup fixture.';
+        const pmFullMessage = `${pmMessage} <b data-pm-test>literal markup</b>`;
         const pmPlid = execSync(`sudo mysql -u root ultrax -N -s -e "INSERT INTO pre_common_pm_thread (authorid,pmtype,subject,members,min_max,dateline,lastdateline,lastauthorid,lastsummary) VALUES (1,1,'${pmSubject}',2,CONCAT('1_',${pmTargetUid}),UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),1,'${pmMessage}'); SELECT LAST_INSERT_ID();"`).toString().trim();
         assert.match(pmPlid, /^\d+$/, 'Assertion Error: AdminCP PM test could not create a private-message thread.');
-        const pmId = execSync(`sudo mysql -u root ultrax -N -s -e "INSERT INTO pre_common_pm_message (plid,authorid,message,dateline) VALUES (${pmPlid},1,'${pmMessage}',UNIX_TIMESTAMP()); SELECT LAST_INSERT_ID();"`).toString().trim();
+        const pmId = execSync(`sudo mysql -u root ultrax -N -s -e "INSERT INTO pre_common_pm_message (plid,authorid,message,dateline) VALUES (${pmPlid},1,'${pmFullMessage}',UNIX_TIMESTAMP()); SELECT LAST_INSERT_ID();"`).toString().trim();
         assert.match(pmId, /^\d+$/, 'Assertion Error: AdminCP PM test could not create a private-message row.');
+        const extraMessages = Array.from({length: 50}, (_, i) => `(${pmPlid},${pmTargetUid},'Reply ${i + 1}',UNIX_TIMESTAMP())`).join(',');
+        execSync(`sudo mysql -u root ultrax -e "INSERT INTO pre_common_pm_message (plid,authorid,message,dateline) VALUES ${extraMessages};"`);
         execSync(`sudo mysql -u root ultrax -e "INSERT INTO pre_common_pm_member (plid,uid,isnew,pmnum,lastupdate,lastdateline) VALUES (${pmPlid},1,0,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),(${pmPlid},${pmTargetUid},1,1,0,UNIX_TIMESTAMP()); INSERT INTO pre_common_pm_message_status (pmid,uid) VALUES (${pmId},1); UPDATE pre_common_member SET newpm=(newpm | 1) WHERE uid=${pmTargetUid};"`);
         await page.goto('http://127.0.0.1:8080/admin.php?action=members&operation=pm');
         await page.waitForLoadState('networkidle');
@@ -163,6 +166,21 @@ const { trackDocumentRequests, waitForDocumentCancellation } = require('./reques
         assert.strictEqual(await pmForm.count(), 1, 'Assertion Error: AdminCP private-message management form did not render.');
         const pmCheckbox = pmForm.locator(`input[name="deleteplid[]"][value="${pmPlid}"]`);
         assert.strictEqual(await pmCheckbox.count(), 1, 'Assertion Error: Seeded private-message conversation did not render in AdminCP.');
+        const viewConversation = pmForm.locator(`a[href*="&plid=${pmPlid}&"]`);
+        await Promise.all([page.waitForURL(url => url.searchParams.get('plid') === pmPlid), viewConversation.click()]);
+        const pmDetail = page.locator('#pm-detail');
+        assert.strictEqual(await pmDetail.locator('tr[data-pmid]').count(), 50, 'PM conversation detail must paginate messages.');
+        assert.ok((await pmDetail.locator(`tr[data-pmid="${pmId}"]`).textContent()).includes(pmFullMessage), 'PM detail did not preserve the complete message.');
+        assert.strictEqual(await pmDetail.locator('[data-pm-test]').count(), 0, 'PM detail rendered untrusted HTML.');
+        await Promise.all([page.waitForURL(url => url.searchParams.get('page') === '2'), pmDetail.locator('a.nxt').click()]);
+        assert.strictEqual(await pmDetail.locator('tr[data-pmid]').count(), 1, 'PM detail lost the last page of messages.');
+        assert.ok((await pmDetail.textContent()).includes('Reply 50'), 'PM detail did not include the final reply.');
+        const pmUnread = execSync(`sudo mysql -u root ultrax -N -s -e "SELECT isnew FROM pre_common_pm_member WHERE uid=${pmTargetUid} AND plid=${pmPlid};"`).toString().trim();
+        assert.strictEqual(pmUnread, '1', 'Viewing the conversation as an administrator cleared unread status.');
+        await Promise.all([
+            page.waitForURL(url => !url.searchParams.has('plid') && url.searchParams.get('uid') === pmTargetUid),
+            page.locator('#pm-detail-back').click(),
+        ]);
         await pmForm.locator('input[name="chkall"]').check();
         assert.ok(await pmCheckbox.isChecked(), 'Assertion Error: AdminCP PM select-all control did not select the seeded conversation.');
         page.once('dialog', dialog => dialog.accept());
@@ -175,7 +193,7 @@ const { trackDocumentRequests, waitForDocumentCancellation } = require('./reques
         assert.strictEqual(pmRowsAfterDelete, '0', 'Assertion Error: AdminCP PM deletion left conversation records behind.');
         const pmTargetNewpmAfterDelete = execSync(`sudo mysql -u root ultrax -N -s -e "SELECT newpm FROM pre_common_member WHERE uid=${pmTargetUid};"`).toString().trim();
         assert.strictEqual(pmTargetNewpmAfterDelete, pmTargetNewpm, 'Assertion Error: AdminCP PM deletion did not clear the recipient private-message notification state.');
-        report += '### 4. AdminCP Private Message Management\n- **Status**: Checked\n- **Conversation deletion and unread state**: Verified\n\n';
+        report += '### 4. AdminCP Private Message Management\n- **Status**: Checked\n- **Search, conversation history, pagination, escaping, deletion and unread state**: Verified\n\n';
 
         console.log('Checking AdminCP post edit-history username filtering...');
         const editLogSuffix = Date.now().toString();

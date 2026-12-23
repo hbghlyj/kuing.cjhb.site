@@ -8224,6 +8224,8 @@ function getSign(nonce, t, secret) {
 	'members_pm_subject' => 'Subject',
 	'members_pm_summary' => 'Latest message',
 	'members_pm_messages' => 'Messages',
+	'members_pm_view' => 'View conversation',
+	'members_pm_no_messages' => 'No messages in this conversation.',
 	'members_pm_empty' => 'No private message conversations found.',
 	'members_pm_delete_confirm' => 'Permanently delete the selected conversations for every participant?',
 	'nav_logs_editlog' => 'Post edit history',

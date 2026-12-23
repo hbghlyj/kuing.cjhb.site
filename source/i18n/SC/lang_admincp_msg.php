@@ -682,6 +682,7 @@ $lang = [
 
 	'members_search_noresults' => '没有找到符合条件的会员',
 	'members_pm_delete_succeed' => '已删除 {number} 个私信会话。',
+	'members_pm_not_found' => '找不到私信会话。',
 
 	'moderate_pictures_succeed' => '审核操作成功，共 {validates} 个图片被通过，{ignores} 个图片被忽略，{deletes} 个图片被删除',
 
