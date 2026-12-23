@@ -13,6 +13,25 @@ if(!defined('IN_DISCUZ')) {
 function dshowmessage($message, $url_forward = '', $values = [], $extraparam = [], $custom = 0) {
 	global $_G, $show_message;
 
+	static $rendering = false;
+	if($rendering) {
+		// Error rendering must not depend on templates, hooks or the database.
+		$key = preg_match('/^[a-zA-Z0-9_:-]+$/D', $message) ? $message : 'custom message';
+		$file = isset($values['file']) && is_string($values['file']) ? preg_replace('/[\x00-\x1f\x7f]/', '?', substr($values['file'], 0, 256)) : '';
+		error_log('Discuz: recursive message rendering ('.$key.')'.($file !== '' ? ', template: '.$file : ''));
+		while(ob_get_level() && (ob_get_status()['flags'] & PHP_OUTPUT_HANDLER_REMOVABLE)) {
+			ob_end_clean();
+		}
+		if(!headers_sent()) {
+			http_response_code(500);
+			header_remove('Location');
+			header('Content-Type: text/plain; charset=UTF-8');
+			header('Cache-Control: no-store');
+		}
+		exit('Unable to render the requested page. Please try again later.');
+	}
+	$rendering = true;
+
 	$vars = explode(':', $message);
 	if(count($vars) == 2) {
 		$show_message = lang('plugin/'.$vars[0], $vars[1], $values);
@@ -35,6 +54,7 @@ function dshowmessage($message, $url_forward = '', $values = [], $extraparam = [
 		hookscript(CURMODULE, $_G['basescript'], 'messagefuncs', ['param' => $_G['messageparam']]);
 	}
 	if(!empty($extraparam['break'])) {
+		$rendering = false;
 		return;
 	}
 	$_G['inshowmessage'] = true;

@@ -806,7 +806,7 @@ function template($file, $templateid = 0, $tpldir = '', $gettplfile = 0, $primal
 		if(strpos($tpldir, 'plugin')) {
 			if(!tplfile::file_exists($tpldir.'/'.$file.'.htm') && !tplfile::file_exists($tpldir.'/'.$file.'.php')) {
 				dsetcookie('mobile', 'no', 31536000);
-				showmessage('mobile_template_no_found', '', ['url' => $_SERVER['REQUEST_URI']]);
+				showmessage('mobile_template_no_found', '', ['url' => $_SERVER['REQUEST_URI'], 'file' => $file]);
 			} else {
 				$mobiletplfile = $tpldir.'/'.$file.'.htm';
 				if(!tplfile::file_exists($mobiletplfile)) {
@@ -834,7 +834,7 @@ function template($file, $templateid = 0, $tpldir = '', $gettplfile = 0, $primal
 					$url .= (str_contains($url, '?') ? '&' : '?').'mobile=no';
 					showmessage('template_developer_not_in_mobile', '', ['file' => $file, 'url' => $url]);
 				}
-				showmessage('mobile_template_no_found', '', ['url' => $_SERVER['REQUEST_URI']]);
+				showmessage('mobile_template_no_found', '', ['url' => $_SERVER['REQUEST_URI'], 'file' => $file]);
 			} else {
 				$tplfile = $mobiletplfile;
 			}
