@@ -43,7 +43,8 @@ $multipage = multi($count, $ppp, $page, ADMINSCRIPT.'?action=members&operation=p
 
 shownav('user', 'menu_members_pm');
 showsubmenu('menu_members_pm');
-showformheader('members&operation=pm', '', 'pmsearchform', 'get');
+showformheader('', '', 'pmsearchform', 'get');
+showhiddenfields(['action' => 'members', 'operation' => 'pm']);
 showtableheader('members_pm_search');
 showsetting('members_pm_search_uid', 'uid', $uid > 0 ? $uid : '', 'text');
 showsetting('members_pm_search_username', 'username', $username, 'text');

@@ -150,7 +150,14 @@ const { trackDocumentRequests, waitForDocumentCancellation } = require('./reques
         const pmId = execSync(`sudo mysql -u root ultrax -N -s -e "INSERT INTO pre_common_pm_message (plid,authorid,message,dateline) VALUES (${pmPlid},1,'${pmMessage}',UNIX_TIMESTAMP()); SELECT LAST_INSERT_ID();"`).toString().trim();
         assert.match(pmId, /^\d+$/, 'Assertion Error: AdminCP PM test could not create a private-message row.');
         execSync(`sudo mysql -u root ultrax -e "INSERT INTO pre_common_pm_member (plid,uid,isnew,pmnum,lastupdate,lastdateline) VALUES (${pmPlid},1,0,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),(${pmPlid},${pmTargetUid},1,1,0,UNIX_TIMESTAMP()); INSERT INTO pre_common_pm_message_status (pmid,uid) VALUES (${pmId},1); UPDATE pre_common_member SET newpm=(newpm | 1) WHERE uid=${pmTargetUid};"`);
-        await page.goto(`http://127.0.0.1:8080/admin.php?action=members&operation=pm&uid=${pmTargetUid}`);
+        await page.goto('http://127.0.0.1:8080/admin.php?action=members&operation=pm');
+        await page.waitForLoadState('networkidle');
+        const pmSearch = page.locator('form[name="pmsearchform"]');
+        await pmSearch.locator('input[name="uid"]').fill(pmTargetUid);
+        await Promise.all([
+            page.waitForURL(url => url.searchParams.get('action') === 'members' && url.searchParams.get('operation') === 'pm' && url.searchParams.get('uid') === pmTargetUid),
+            pmSearch.locator('input[name="searchsubmit"]').click(),
+        ]);
         await page.waitForLoadState('networkidle');
         const pmForm = page.locator('form[name="pmform"]');
         assert.strictEqual(await pmForm.count(), 1, 'Assertion Error: AdminCP private-message management form did not render.');
