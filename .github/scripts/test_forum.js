@@ -1871,7 +1871,9 @@ const assertPusherMetadataOrder = () => {
 
             // Self-deleting the reply removes only its row; neighbouring rows (and any typeset math) stay in place.
             await page.evaluate(id => { window.__commentNeighbourRow = document.getElementById(`comment_row_${id}`); }, adminCommentId);
-            await page.locator(`#comment_row_${commentReplyId} a[onclick^="delcomment("]`).click();
+            const commentReplyRow = page.locator(`#comment_row_${commentReplyId}`);
+            await commentReplyRow.hover();
+            await commentReplyRow.locator('a[onclick^="delcomment("]').click();
             await page.waitForFunction(id => !document.getElementById(`comment_row_${id}`), commentReplyId);
             assert.ok(await page.evaluate(id => document.getElementById(`comment_row_${id}`) === window.__commentNeighbourRow, adminCommentId), 'Assertion Error: Deleting a comment reply re-rendered neighbouring comment rows.');
             assert.strictEqual(execSync(`sudo mysql -u root ultrax -N -s -e "SELECT COUNT(*) FROM pre_forum_postcomment WHERE id='${commentReplyId}';"`).toString().trim(), '0', 'Assertion Error: Self-deleted comment reply remained in the database.');
