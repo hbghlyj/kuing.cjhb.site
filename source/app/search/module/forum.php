@@ -70,11 +70,6 @@ $before = intval(getgpc('before'));
 $srchfid = getgpc('srchfid');
 $srhfid = intval($_GET['srhfid']);
 
-// Limit the default forum search to recent posts while preserving explicit ranges.
-if(!$srchfrom && !$before) {
-	$srchfrom = TIMESTAMP - 31536000;
-}
-
 $keyword = isset($srchtxt) ? trim($srchtxt) : '';
 
 if(!$srchuname && $srchuid) {
