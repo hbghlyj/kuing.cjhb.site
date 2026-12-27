@@ -685,7 +685,7 @@ function listtag(listoptions, text, tagname) {
 	if(in_array(listtype, ['1', 'a', 'A'])) {
 		opentag = '[list=' + listtype + ']';
 	}
-	return text ? opentag + '\n' + recursion(tagname, text, 'listtag') + '[/list]' : '';
+	return text ? opentag + recursion(tagname, text, 'listtag') + '[/list]' : '';
 }
 
 function litag(listoptions, text) {
