@@ -6,6 +6,15 @@
  * https://license.discuz.vip
  */
 
+// Crawler trap: extra path after an entry script (forum.php/x/y) makes relative links resolve to endless new URLs.
+// Only attachment links (forum.php/<filename>?mod=attachment&aid=...) use this form on purpose.
+$_path = rawurldecode(strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '');
+if(preg_match('#/(?:forum|home|member|misc)\.php/#i', $_path)
+    && !(preg_match('#/forum\.php/[^/]+$#i', $_path) && ($_GET['mod'] ?? '') === 'attachment' && !empty($_GET['aid']))) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('404 Not Found');
+}
 if(!empty($_GET['app']) && is_string($_GET['app'])) {
 	define('MITFRAME_APP', $_app = $_GET['app']);
 } else {
