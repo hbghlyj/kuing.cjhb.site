@@ -183,7 +183,7 @@
 			<!--{/if}-->
 			<!--{/loop}-->
 		<!--{else}-->
-			<h4>{lang forum_nothreads}</h4>
+			<h4><!--{if isset($_G['forum']['threads']) && !$_G['forum']['threads']}-->{lang forum_empty_threads}<!--{else}-->{lang forum_nothreads}<!--{/if}--></h4>
 		<!--{/if}-->
 		</ul>
 	</div>

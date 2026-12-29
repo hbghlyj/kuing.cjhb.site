@@ -449,7 +449,7 @@ $lang = [
 	'trade_by_myself' => 'Sorry, you cannot purchase your own goods',
 	'trade_order_created' => 'Trade order created successfully, now redirecting to the trade order page',
 
-	'post_not_found' => 'No posts found',
+	'post_not_found' => 'Post not found',
 
 	'setup_finished' => 'Settings saved successfully ',
 

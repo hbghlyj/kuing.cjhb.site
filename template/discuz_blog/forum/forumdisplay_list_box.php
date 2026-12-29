@@ -170,7 +170,7 @@
 				<!--{subtemplate forum/forumdisplay_waterfall}-->
 			<!--{/if}-->
 		<!--{else}-->
-			<p class="emp">{lang blog_no}{lang sp}{lang blog_related}{lang sp}{lang blog_content}</p>
+			<p class="emp"><!--{if isset($_G['forum']['threads']) && !$_G['forum']['threads']}-->{lang forum_empty_threads}<!--{else}-->{lang forum_nothreads}<!--{/if}--></p>
 		<!--{/if}-->
 	</div>
 </div>

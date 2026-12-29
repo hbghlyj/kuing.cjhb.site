@@ -348,6 +348,7 @@ $lang = [
 	'digest_posts' => '精華',
 	'forum_group' => '版塊/圈子',
 	'forum_nothreads' => '本版塊或指定的範圍內尚無主題',
+	'forum_empty_threads' => '本版塊暫無主題',
 	'forum_thread' => '版塊主題',
 	'from' => '來自',
 	'fromgroup' => '來自圈子',

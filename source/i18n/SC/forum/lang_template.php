@@ -348,6 +348,7 @@ $lang = [
 	'digest_posts' => '精华',
 	'forum_group' => '版块/圈子',
 	'forum_nothreads' => '本版块或指定的范围内尚无主题',
+	'forum_empty_threads' => '本版块暂无主题',
 	'forum_thread' => '版块主题',
 	'from' => '来自',
 	'fromgroup' => '来自圈子',

@@ -401,7 +401,7 @@
 						</script>
 					<!--{/if}-->
 				<!--{else}-->
-						<tbody class="bw0_all"><tr><th colspan="{if !$_GET['archiveid'] && $_G['forum']['ismoderator']}6{else}5{/if}"><p class="emp">{lang forum_nothreads}</p></th></tr></tbody>
+						<tbody class="bw0_all"><tr><th colspan="{if !$_GET['archiveid'] && $_G['forum']['ismoderator']}6{else}5{/if}"><p class="emp"><!--{if isset($_G['forum']['threads']) && !$_G['forum']['threads']}-->{lang forum_empty_threads}<!--{else}-->{lang forum_nothreads}<!--{/if}--></p></th></tr></tbody>
 					</table><!-- end of table "forum_G[fid]" branch 3/3 -->
 				<!--{/if}-->
 			<!--{if $_G['forum']['ismoderator'] && $_G['forum_threadcount']}-->
