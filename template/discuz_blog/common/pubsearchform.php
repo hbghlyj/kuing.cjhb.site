@@ -1,6 +1,7 @@
 <?php exit;?>
 <div id="ais-wrapper" style="display: none;">
 	<main id="ais-main">
+		<div id="algolia-attribution" style="width: max-content; max-width: 100%; margin: 12px 0 12px auto;"></div>
 		<div id="algolia-hits"></div>
 		<div id="algolia-pagination"></div>
 	</main>

@@ -17,6 +17,9 @@ export function initSearch(lang, forumlist, options = {}) {
 	}
 
 	search.addWidgets([
+		document.querySelector('#algolia-attribution') ? instantsearch.widgets.poweredBy({
+			container: '#algolia-attribution'
+		}) : null,
 		/* Search box widget */
 		document.querySelector('#algolia-search-box') ? instantsearch.widgets.searchBox({
 			container: '#algolia-search-box',
