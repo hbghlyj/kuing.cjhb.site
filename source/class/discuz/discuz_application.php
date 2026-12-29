@@ -566,38 +566,16 @@ class discuz_application extends discuz_base {
 			"Internet Archive" => ['207.241.224.0/20','207.241.224.0/24','207.241.234.0/24','207.241.237.0/24','208.70.24.0/21', '2620:0:9c0::/48']);
 			foreach($cidrs_array as $user_agent_keyword => $cidrs) {
 				if (ip::check_ip($this->var['clientip'], $cidrs)) {
-					DB::query('UPDATE %t SET last_seen_at = UNIX_TIMESTAMP(), seen_count = seen_count + 1, category = %s WHERE user_agent_keyword = %s', ['common_robot_user_agents', $_SERVER['HTTP_X_KNOWN_BOT'] ?? '', $user_agent_keyword]);
 					define('IS_ROBOT', value: $user_agent_keyword . "\t");
 					break;
 				}
 			}
 			if(!defined('IS_ROBOT')) {
-				$robot_entry = DB::fetch_first("SELECT id,first_seen_at,user_agent_keyword FROM %t WHERE %s LIKE CONCAT(%s, user_agent_keyword, %s) ORDER BY LENGTH(user_agent_keyword) DESC, seen_count DESC LIMIT 1",array('common_robot_user_agents', $_SERVER['HTTP_USER_AGENT'], '%', '%'));
-				// Check HTTP_X_KNOWN_BOT header (e.g., from Cloudflare)
-				if (isset($_SERVER['HTTP_X_KNOWN_BOT'])) {
-					if ($robot_entry) {
-						DB::query('UPDATE %t SET last_seen_at = UNIX_TIMESTAMP(), seen_count = seen_count + 1, category = %s '.
-						($robot_entry['first_seen_at'] ? '' : ', first_seen_at = UNIX_TIMESTAMP()').
-						' WHERE id = %d', ['common_robot_user_agents', $_SERVER['HTTP_X_KNOWN_BOT'], $robot_entry['id']]);
-						define('IS_ROBOT', $robot_entry['user_agent_keyword'] . "\t");
-					} else {
-						define('IS_ROBOT', $_SERVER['HTTP_X_KNOWN_BOT'] . "\t");
-					}
-				} elseif ($robot_entry) {
-					DB::query('UPDATE %t SET last_seen_at=UNIX_TIMESTAMP(), seen_count = seen_count + 1'.
-					($robot_entry['first_seen_at'] ? '' : ', first_seen_at = UNIX_TIMESTAMP()').
-					' WHERE id = %d', ['common_robot_user_agents', $robot_entry['id']]);
-					define('IS_ROBOT', $robot_entry['user_agent_keyword'] . "\t");
-				} elseif (strpos($_SERVER['HTTP_USER_AGENT'], 'http://') !== false || strpos($_SERVER['HTTP_USER_AGENT'], 'https://') !== false) {
-					// If it reaches here, it means it has a URL and wasn't caught by specific rules.
-					DB::insert('common_robot_user_agents', array(
-						'user_agent_keyword' => $_SERVER['HTTP_USER_AGENT'],
-						'category' => 'URL in User Agent',
-						'first_seen_at' => TIMESTAMP,
-						'last_seen_at' => TIMESTAMP,
-						'seen_count' => 1
-					), false, true); // silent insert
-					define('IS_ROBOT', $_SERVER['HTTP_USER_AGENT'] . "\t");
+				if(strpos($_SERVER['HTTP_USER_AGENT'], 'http://') !== false || strpos($_SERVER['HTTP_USER_AGENT'], 'https://') !== false) {
+					// 255 is the length of common_session.bot_reason; a longer name would never match its own session again.
+					define('IS_ROBOT', mb_substr($_SERVER['HTTP_USER_AGENT'], 0, 255, 'UTF-8') . "\t");
+				} elseif(isset($_SERVER['HTTP_X_KNOWN_BOT'])) { // set by a proxy, e.g. Cloudflare
+					define('IS_ROBOT', $_SERVER['HTTP_X_KNOWN_BOT'] . "\t");
 				}elseif(empty($_SERVER['HTTP_SEC_FETCH_MODE'])) {
 					define('IS_ROBOT', 'UnusualSecFetchModeHeader');
 				}elseif(strpos($_SERVER['HTTP_ACCEPT'], '*/*') === false || $_SERVER['HTTP_SEC_FETCH_MODE'] != 'cors' && $_SERVER['HTTP_SEC_FETCH_MODE'] != 'no-cors' && stripos($_SERVER['HTTP_ACCEPT'], 'text/html') === false) {
