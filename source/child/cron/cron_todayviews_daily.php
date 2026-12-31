@@ -9,7 +9,7 @@
 if(!defined('IN_DISCUZ')) {
 	exit('Access Denied');
 }
-if((int)date('i', TIMESTAMP) < 5) {
+if(!discuz_process::islocked('prune_visit_detections', 3600)) {
 	table_common_visit::t()->prune_detections();
 }
 $mergeviews = [];
