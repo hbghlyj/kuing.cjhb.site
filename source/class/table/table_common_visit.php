@@ -35,6 +35,56 @@ class table_common_visit extends discuz_table {
 		$this->_allowmem = $this->_allowmem && C::memory()->gotsortedset;
 	}
 
+	// Never increment the enforcement counter from session detection.
+	public function observe($ip, $reason) {
+		if(!filter_var($ip, FILTER_VALIDATE_IP)) {
+			return;
+		}
+		$reason = mb_substr(mb_scrub($reason, 'UTF-8'), 0, 255, 'UTF-8');
+		DB::query('INSERT INTO %t (ip,lastseen,lastbot,reason) VALUES (%s,%d,%d,%s)
+			ON DUPLICATE KEY UPDATE lastseen=GREATEST(lastseen,VALUES(lastseen)),
+			reason=IF(VALUES(lastbot)>=lastbot,VALUES(reason),reason), lastbot=GREATEST(lastbot,VALUES(lastbot))',
+			['common_visit_detection', $ip, TIMESTAMP, $reason !== '' ? TIMESTAMP : 0, $reason]);
+	}
+
+	public function prune_detections() {
+		$cutoff = TIMESTAMP - 7 * 86400;
+		DB::query('DELETE FROM %t WHERE lastseen < %d', ['common_visit_detection', $cutoff]);
+		DB::query('UPDATE %t SET lastbot=0, reason=%s WHERE lastbot>0 AND lastbot<%d', ['common_visit_detection', '', $cutoff]);
+		$boundary = DB::fetch_first('SELECT lastseen,ip FROM %t ORDER BY lastseen DESC,ip DESC LIMIT 10000,1', ['common_visit_detection']);
+		if($boundary) {
+			DB::query('DELETE FROM %t WHERE lastseen<%d OR (lastseen=%d AND ip<=%s)', ['common_visit_detection', $boundary['lastseen'], $boundary['lastseen'], $boundary['ip']]);
+		}
+	}
+
+	public function visitor_page($start, $limit, $filter) {
+		$cutoff = TIMESTAMP - 7 * 86400;
+		if($filter === 'counters') {
+			$count = $this->count();
+			$rows = $this->range($start, $limit);
+			$details = $rows ? DB::fetch_all('SELECT * FROM %t WHERE ip IN (%n) AND lastseen >= %d', ['common_visit_detection', array_column($rows, 'ip'), $cutoff], 'ip') : [];
+		} else {
+			$field = $filter === 'bots' ? 'lastbot' : 'lastseen';
+			$args = ['common_visit_detection', $cutoff];
+			$count = DB::result_first('SELECT COUNT(*) FROM %t WHERE '.$field.' >= %d', $args);
+			$rows = DB::fetch_all('SELECT * FROM %t WHERE '.$field.' >= %d ORDER BY '.$field.' DESC,ip DESC LIMIT %d,%d', [...$args, $start, $limit]);
+			$counters = $rows && !$this->_allowmem ? DB::fetch_all('SELECT ip,view FROM %t WHERE ip IN (%n)', [$this->_table, array_column($rows, 'ip')], 'ip') : [];
+		}
+		foreach($rows as &$row) {
+			if($filter === 'counters') {
+				$row += $details[$row['ip']] ?? [];
+			} else {
+				$counter = $this->_allowmem ? $this->fetch($row['ip']) : ($counters[$row['ip']] ?? []);
+				$row['view'] = $counter['view'] ?? 0;
+			}
+			if(($row['lastbot'] ?? 0) < $cutoff) {
+				$row['reason'] = '';
+				$row['lastbot'] = 0;
+			}
+		}
+		return [$count, $rows];
+	}
+
 	public function inc($ip, $viewadd = 1) {
 		if(!$this->_allowmem) {
 			return DB::query('UPDATE %t SET view=view+(%d) WHERE `ip`=%s', [$this->_table, $viewadd, $ip]);

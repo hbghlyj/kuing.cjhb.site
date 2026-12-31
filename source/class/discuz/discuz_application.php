@@ -623,6 +623,7 @@ class discuz_application extends discuz_base {
 				if(!$robotName && ($this->_is_malformed_php_path($_SERVER['REQUEST_URI'] ?? '') || $this->_is_malformed_php_path($referrer))) {
 					$robotName = 'MalformedPhpPath';
 				}
+				table_common_visit::t()->observe($this->var['clientip'], trim((string)$robotName));
 				if($robotName){
 					$botReason = trim($robotName);
 					$this->var['member']['groupid'] = 8;

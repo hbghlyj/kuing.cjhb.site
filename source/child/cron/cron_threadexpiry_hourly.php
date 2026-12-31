@@ -11,6 +11,7 @@ if(!defined('IN_DISCUZ')) {
 }
 
 table_common_seccheck::t()->delete_expiration();
+table_common_visit::t()->prune_detections();
 
 $actionarray = [];
 foreach(table_forum_threadmod::t()->fetch_all_by_expiration_status($_G['timestamp']) as $expiry) {

@@ -1876,6 +1876,18 @@ CREATE TABLE pre_common_usergroup_field
 	PRIMARY KEY (groupid)
 ) ENGINE = InnoDB;
 
+DROP TABLE IF EXISTS pre_common_visit_detection;
+CREATE TABLE pre_common_visit_detection
+(
+	ip varchar(45) NOT NULL,
+	lastseen int unsigned NOT NULL,
+	lastbot int unsigned NOT NULL DEFAULT 0,
+	reason varchar(255) NOT NULL DEFAULT '',
+	PRIMARY KEY (ip),
+	KEY recent (lastseen, ip),
+	KEY bots (lastbot, ip)
+) ENGINE = InnoDB;
+
 DROP TABLE IF EXISTS pre_common_visit;
 CREATE TABLE pre_common_visit
 (

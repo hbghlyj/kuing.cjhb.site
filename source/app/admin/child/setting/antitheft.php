@@ -27,7 +27,7 @@ if(submitcheck('settingsubmit')) {
 		unset($arr, $settingnew['antitheftblack']);
 	}
 } else {
-	$_GET['anchor'] = $_GET['anchor'] === 'iplist' ? $_GET['anchor'] : '';
+	$_GET['anchor'] = ($_GET['anchor'] ?? '') === 'iplist' ? 'iplist' : '';
 
 	/*search={"setting_antitheft":"action=setting&operation=antitheft"}*/
 	if($_GET['anchor'] == 'iplist') {
@@ -50,6 +50,7 @@ if(submitcheck('settingsubmit')) {
 				cpmsg('setting_antitheft_add_'.$_GET['optype'], $url, 'succeed');
 			} elseif($_GET['optype'] == 'delete') {
 				table_common_visit::t()->delete($_GET['ips']);
+				DB::delete('common_visit_detection', ['ip' => (array)$_GET['ips']]);
 				cpmsg('setting_antitheft_delete_view', $url, 'succeed');
 			} else {
 				cpmsg('setting_antitheft_choose_optype', $url, 'error');
@@ -64,22 +65,32 @@ if(submitcheck('settingsubmit')) {
 
 			$perpage = 30;
 			$start = ($page - 1) * $perpage;
-			$mpurl .= '&perpage='.$perpage;
 			$mpurl = ADMINSCRIPT.'?action=setting&operation=antitheft&anchor='.$_GET['anchor'];
+			$filter = in_array($_GET['filter'] ?? '', ['bots', 'counters'], true) ? $_GET['filter'] : '';
+			echo '<p class="mbm">';
+			foreach(['' => 'setting_antitheft_recent', 'bots' => 'setting_antitheft_bots', 'counters' => 'setting_antitheft_counters'] as $key => $label) {
+				echo $filter === $key ? '<strong>'.cplang($label).'</strong> ' : '<a href="'.$mpurl.'&filter='.$key.'">'.cplang($label).'</a> ';
+			}
+			echo '</p>';
+			$mpurl .= '&filter='.$filter;
+			showtips('setting_antitheft_history_tip');
 
 			showformheader('setting&operation=antitheft&anchor='.$_GET['anchor']);
 			showboxheader('setting_antitheft_iplist');
 			showtableheader();
-			showsubtitle(['', 'setting_antitheft_ip', 'setting_antitheft_view', 'setting_antitheft_op']);
+			showsubtitle(['', 'setting_antitheft_ip', 'setting_antitheft_view', 'setting_antitheft_detected', 'setting_antitheft_reason', 'setting_antitheft_seen', 'setting_antitheft_op']);
 
 			$multipage = '';
-			$count = table_common_visit::t()->count();
+			[$count, $rows] = table_common_visit::t()->visitor_page($start, $perpage, $filter);
 			if($count) {
-				foreach(table_common_visit::t()->range($start, $perpage) as $value) {
+				foreach($rows as $value) {
 					showtablerow('', ['class="td25"', 'class=""', 'class="td28"'], [
 						"<input type=\"checkbox\" class=\"checkbox\" name=\"ips[]\" value=\"{$value['ip']}\">",
 						"{$value['ip']} ".ip::convert($value['ip']),
 						$value['view'],
+						!empty($value['lastbot']) ? cplang('setting_antitheft_bot').'<br>'.dgmdate($value['lastbot'], 'Y-m-d H:i:s') : '-',
+						'<span style="overflow-wrap:anywhere">'.dhtmlspecialchars($value['reason'] ?? '').'</span>',
+						!empty($value['lastseen']) ? dgmdate($value['lastseen'], 'Y-m-d H:i:s') : '-',
 						"<a href=\"$mpurl&optype=white&ips[]={$value['ip']}&antitheftsubmit=yes\">{$lang['setting_antitheft_addwhitelist']}</a> |
 									 <a href=\"$mpurl&optype=black&ips[]={$value['ip']}&antitheftsubmit=yes\">{$lang['setting_antitheft_addblacklist']}</a> |
 									 <a href=\"$mpurl&optype=delete&ips[]={$value['ip']}&antitheftsubmit=yes\">{$lang['delete']}</a>

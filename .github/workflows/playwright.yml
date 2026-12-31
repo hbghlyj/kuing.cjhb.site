@@ -135,6 +135,7 @@ jobs:
           php .github/scripts/test_sitemap_atomic.php
           php .github/scripts/test_system_error_regressions.php
           php .github/scripts/test_session_visibility.php
+          php .github/scripts/test_visit_detection.php
           php .github/scripts/test_postcomment_reply.php
           php .github/scripts/test_post_whitespace.php
           php .github/scripts/test_index_recent_tags.php
