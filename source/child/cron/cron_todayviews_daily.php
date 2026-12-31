@@ -9,6 +9,9 @@
 if(!defined('IN_DISCUZ')) {
 	exit('Access Denied');
 }
+if((int)date('i', TIMESTAMP) < 5) {
+	table_common_visit::t()->prune_detections();
+}
 $mergeviews = [];
 foreach(table_forum_threadaddviews::t()->fetch_all_order_by_tid(0, 5000) as $tid => $addview) {
 	$views = intval($addview['addviews']);

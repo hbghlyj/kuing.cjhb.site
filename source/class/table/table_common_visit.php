@@ -43,7 +43,7 @@ class table_common_visit extends discuz_table {
 		$reason = mb_substr(mb_scrub($reason, 'UTF-8'), 0, 255, 'UTF-8');
 		DB::query('INSERT INTO %t (ip,lastseen,lastbot,reason) VALUES (%s,%d,%d,%s)
 			ON DUPLICATE KEY UPDATE lastseen=GREATEST(lastseen,VALUES(lastseen)),
-			reason=IF(VALUES(lastbot)>=lastbot,VALUES(reason),reason), lastbot=GREATEST(lastbot,VALUES(lastbot))',
+			reason=CASE WHEN VALUES(lastbot)>=lastbot THEN VALUES(reason) ELSE reason END, lastbot=GREATEST(lastbot,VALUES(lastbot))',
 			['common_visit_detection', $ip, TIMESTAMP, $reason !== '' ? TIMESTAMP : 0, $reason]);
 	}
 
