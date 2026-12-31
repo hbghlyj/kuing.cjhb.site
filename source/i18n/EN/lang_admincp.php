@@ -8212,7 +8212,7 @@ function getSign(nonce, t, secret) {
 	'qrcodelogin_clear_comment' => 'After clearing, all bound account data will be deleted. Proceed with caution',
 	'qrcodelogin_close_comment' => 'After disabling, the backend login box will not show the QR code login entry',
 	'rename' => 'Rename',
-	'menu_members_pm' => 'Private message management',
+	'menu_members_pm' => 'PM management',
 	'members_pm' => 'Private message management',
 	'members_pm_search' => 'Search conversations',
 	'members_pm_search_uid' => 'Participant UID',
