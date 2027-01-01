@@ -105,6 +105,10 @@
   transform: translateX(0);
 }
 .pusher-chat-widget ul.activity-stream li.message-item .delete-button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   color: white;
   background: none;
   border: none;
