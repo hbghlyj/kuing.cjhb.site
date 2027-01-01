@@ -110,11 +110,15 @@
 									newtr.className = 'alt';
 								}
 
-								newtr.insertCell(0).innerHTML = '<a href="home.php?mod=space&uid='+item.uid+'" target="_blank">'+item.username+'</a>';
+								const profile = document.createElement('a');
+								profile.href = 'home.php?mod=space&uid=' + Number(item.uid);
+								profile.target = '_blank';
+								profile.textContent = item.username;
+								newtr.insertCell(0).appendChild(profile);
 								newtr.insertCell(1).innerHTML = item.action;
 								newtr.insertCell(2).innerHTML = item.groupexpiry;
 								newtr.insertCell(3).innerHTML = item.dateline;
-								newtr.insertCell(4).innerHTML = item.reason;
+								newtr.insertCell(4).textContent = item.reason;
 
 								tablerows++;
 							}

@@ -47,6 +47,15 @@ class table_common_member_crime extends discuz_table {
 		return DB::fetch_all('SELECT * FROM %t WHERE '.DB::field('uid', $uid).' AND '.DB::field('action', $action).' ORDER BY dateline', [$this->_table]);
 	}
 
+	public function fetch_darkroom_page($cid, $limit) {
+		// Apply the cursor after grouping so older bans cannot reappear on later pages.
+		return DB::fetch_all('SELECT c.* FROM %t c INNER JOIN (
+			SELECT MAX(b.cid) AS cid FROM %t b INNER JOIN %t m ON m.uid=b.uid
+			WHERE b.action IN (4,5) AND m.groupid IN (4,5) GROUP BY b.uid
+		) latest ON latest.cid=c.cid '.($cid ? 'WHERE c.cid < %d ' : '').'ORDER BY c.cid DESC '.DB::limit($limit),
+			[$this->_table, $this->_table, 'common_member', ...($cid ? [$cid] : [])]);
+	}
+
 	public function fetch_all_by_cid($cid, $action, $limit) {
 		if(!$cid) {
 			return DB::fetch_all('SELECT * FROM %t '.($action ? 'WHERE '.DB::field('action', $action) : '').' ORDER BY cid DESC '.DB::limit($limit), [$this->_table], $this->_pk);

@@ -22,12 +22,7 @@ if(!$do) {
 		showtableheader();
 		showsubtitle(['', 'display_order', 'icon', 'name', 'url', 'type', 'nav_mnav_is_post', 'available', '']);
 
-		$navlist = [];
 		foreach(table_common_nav::t()->fetch_all_by_navtype(6) as $nav) {
-			$navlist[$nav['id']] = $nav;
-		}
-
-		foreach($navlist as $nav) {
 			showtablerow('', ['class="td25"', 'class="td25"', 'class="td25"', '', '', '', 'class="td25"', 'class="td25"', ''], [
 				in_array($nav['type'], ['2', '1']) ? "<input class=\"checkbox\" type=\"checkbox\" name=\"delete[]\" value=\"{$nav['id']}\">" : '<input type="checkbox" class="checkbox" value="" disabled="disabled">',
 				"<input type=\"text\" class=\"txt\" size=\"2\" name=\"displayordernew[{$nav['id']}]\" value=\"{$nav['displayorder']}\">",
@@ -60,7 +55,7 @@ EOT;
 		}
 
 		// 先将所有导航项的identifier设为空
-		foreach($navlist as $nav) {
+		foreach(table_common_nav::t()->fetch_all_by_navtype(6) as $nav) {
 			table_common_nav::t()->update($nav['id'], ['identifier' => '']);
 		}
 

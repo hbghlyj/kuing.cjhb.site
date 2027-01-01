@@ -30,6 +30,9 @@ function block_script($blockclass, $script) {
 			$_G[$var] = $xmlid ? new $class($xmlid) : new $class();
 		} elseif(@include_once libfile($class, 'class/block/'.$dirname)) {
 			$_G[$var] = $xmlid ? new $class($xmlid) : new $class();
+		} elseif(preg_match('/^\w+$/D', $dirname) && preg_match('/^\w+$/D', $script) &&
+			@include_once MITFRAME_APP($dirname).'/block/'.$class.'.php') {
+			$_G[$var] = $xmlid ? new $class($xmlid) : new $class();
 		}
 	}
 	return $_G[$var];
@@ -947,27 +950,38 @@ function blockclass_cache() {
 			$dirs[$filename] = $dir.$filename.'/';
 		}
 	}
+	closedir($dh);
 	ksort($dirs);
+	$providers = [];
+	foreach($dirs as $name => $dir) {
+		$providers[] = [$name, $dir];
+	}
 	if(!empty($_G['setting']['plugins']['available'])) {
 		foreach($_G['setting']['plugins']['available'] as $key) {
 			$dir = DISCUZ_PLUGIN($key).'/block';
 			if(!file_exists($dir) || !file_exists($dir.'/blockclass.php')) {
 				continue;
 			}
-			$dirs[$key] = $dir.'/';
+			$providers[] = [$key, $dir.'/'];
 		}
 	}
-	foreach($dirs as $name => $dir) {
+	foreach(glob(MITFRAME_APP().'/*/block/blockclass.php') ?: [] as $file) {
+		$name = basename(dirname($file, 2));
+		if(preg_match('/^\w+$/D', $name)) {
+			$providers[] = [$name, dirname($file).'/'];
+		}
+	}
+	foreach($providers as [$name, $dir]) {
 		$blockclass = $blockconvert = [];
 		if(file_exists($dir.'blockclass.php')) {
 			include_once($dir.'blockclass.php');
 		}
 		if(empty($blockclass['name'])) {
-			$blockclass['name'] = $name;
+			$blockclass['name'] = $data[$name]['name'] ?? $name;
 		} else {
 			$blockclass['name'] = dhtmlspecialchars($blockclass['name']);
 		}
-		$blockclass['subs'] = [];
+		$blockclass['subs'] = $data[$name]['subs'] ?? [];
 
 		$dh = opendir($dir);
 		while(($filename = readdir($dh))) {
@@ -1032,6 +1046,7 @@ function blockclass_cache() {
 			}
 		}
 
+		closedir($dh);
 		if($blockclass['subs']) {
 			$data[$name] = $blockclass;
 
@@ -1053,7 +1068,7 @@ function blockclass_cache() {
 		}
 
 		if(!empty($blockconvert)) {
-			$dataconvert[$name] = $blockconvert;
+			$dataconvert[$name] = array_merge($dataconvert[$name] ?? [], $blockconvert);
 		}
 
 	}

@@ -1,5 +1,16 @@
 # MitFrame Port Checkpoint
 
+## Selective port through a9e99a8e
+
+- Compared `613e2d48..a9e99a8e`. Continue after `a9e99a8e`.
+- Ported mobile DIY iframe validation, forum medal cache loading, mobile
+  navigation submission, group SQL identifier quoting and app block discovery.
+- Darkroom pages filter current bans and group by user before applying the
+  cursor. HTML and incremental results render names and reasons as text.
+- The long-form doing URL parser is absent here. Modes and paid long-form
+  doing need separate schema and product decisions. Deferred mobile FAQ
+  and remaining image backend differences. Keep the fork release unchanged.
+
 ## Selective port through 613e2d48
 
 - Reviewed `43c4b6b5..613e2d48`; next comparison starts after `613e2d48`.

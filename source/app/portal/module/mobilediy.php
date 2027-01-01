@@ -12,6 +12,10 @@ if(!defined('IN_DISCUZ')) {
 
 $_GET['diy'] = 'yes';
 
-$url = $_GET['url'];
+$url = $_GET['url'] ?? '';
+if(!is_string($url) || !preg_match('#^/(?![/\\\\])[^\s\x00-\x1f\\\\]*$#D', $url)) {
+	showmessage('undefined_action');
+}
+$url = dhtmlspecialchars($url);
 
 include template('diy:portal/mobile_diy');

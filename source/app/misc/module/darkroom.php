@@ -23,7 +23,8 @@ if($_G['setting']['darkroom']) {
 			foreach(table_common_member_crime::t()->fetch_all_by_uid_action($uid, [4, 5]) as $crime) {
 				$crime['action'] = lang('forum/template', crime_action_ctl::$actions[$crime['action']]);
 				$crime['dateline'] = dgmdate($crime['dateline'], 'u');
-				$crime['username'] = $user['username'];
+				$crime['username'] = dhtmlspecialchars($user['username']);
+				$crime['reason'] = dhtmlspecialchars(htmlspecialchars_decode((string)$crime['reason'], ENT_QUOTES));
 				$crime['groupexpiry'] = $user['groupexpiry'] ? dgmdate($user['groupexpiry'], 'u') : lang('forum/misc', 'never_expired');
 				$crimelist[] = $crime;
 			}
@@ -40,21 +41,17 @@ if($_G['setting']['darkroom']) {
 	$limit = $_G['tpp'];
 	$cid = getgpc('cid') ? dintval($_GET['cid']) : 0;
 	$crimelist = [];
-	$i = 0;
-	foreach(table_common_member_crime::t()->fetch_all_by_cid($cid, [4, 5], $limit) as $crime) {
-		$i++;
+	$rows = table_common_member_crime::t()->fetch_darkroom_page($cid, $limit + 1);
+	$dataexist = (int)(count($rows) > $limit);
+	if($dataexist) {
+		array_pop($rows);
+	}
+	foreach($rows as $crime) {
 		$cid = $crime['cid'];
-		if(isset($crimelist[$crime['uid']])) {
-			continue;
-		}
+		$crime['reason'] = htmlspecialchars_decode((string)$crime['reason'], ENT_QUOTES);
 		$crime['action'] = lang('forum/template', crime_action_ctl::$actions[$crime['action']]);
 		$crime['dateline'] = dgmdate($crime['dateline'], 'u');
 		$crimelist[$crime['uid']] = $crime;
-	}
-	if($crimelist && $i == $limit) {
-		$dataexist = 1;
-	} else {
-		$dataexist = 0;
 	}
 	foreach(table_common_member::t()->fetch_all(array_keys($crimelist)) as $uid => $user) {
 		if($user['groupid'] == 4 || $user['groupid'] == 5) {
@@ -67,6 +64,10 @@ if($_G['setting']['darkroom']) {
 	if(getgpc('ajaxdata') === 'json') {
 		showmessage($dataexist.'|'.$cid, '', array_values($crimelist));
 	} else {
+		foreach($crimelist as $uid => $entry) {
+			$crimelist[$uid]['username'] = dhtmlspecialchars($entry['username']);
+			$crimelist[$uid]['reason'] = dhtmlspecialchars($entry['reason']);
+		}
 		include_once template('misc/darkroom');
 	}
 	exit;

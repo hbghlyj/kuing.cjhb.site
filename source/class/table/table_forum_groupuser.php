@@ -32,7 +32,7 @@ class table_forum_groupuser extends discuz_table {
 			return [];
 		}
 		$data = [];
-		$query = DB::query('SELECT fid FROM %t WHERE %i AND level>0 ORDER BY lastupdate DESC', [$this->_table, DB::field('uid', $uids)]);
+		$query = DB::query('SELECT fid FROM %t WHERE %i AND `level`>0 ORDER BY lastupdate DESC', [$this->_table, DB::field('uid', $uids)]);
 		while($row = DB::fetch($query)) {
 			$data[] = $row['fid'];
 		}
@@ -57,9 +57,9 @@ class table_forum_groupuser extends discuz_table {
 		if(empty($fid)) {
 			return [];
 		}
-		$levelsql = ' AND level>0';
+		$levelsql = ' AND `level`>0';
 		if($level == 1) {
-			$levelsql = ' AND level=0';
+			$levelsql = ' AND `level`=0';
 		} elseif($level == -1) {
 			$levelsql = '';
 		}
@@ -67,9 +67,9 @@ class table_forum_groupuser extends discuz_table {
 	}
 
 	public function fetch_count_by_fid($fid, $level = 0) {
-		$levelsql = ' AND level>0';
+		$levelsql = ' AND `level`>0';
 		if($level == 1) {
-			$levelsql = ' AND level=0';
+			$levelsql = ' AND `level`=0';
 		} elseif($level == -1) {
 			$levelsql = '';
 		}
@@ -77,7 +77,7 @@ class table_forum_groupuser extends discuz_table {
 	}
 
 	public function insert_groupuser($fid, $uid, $username, $level, $joindateline, $lastupdate = 0) {
-		DB::query('INSERT INTO %t (fid, uid, username, level, joindateline, lastupdate) VALUES (%d,%d,%s,%d,%d,%d)', [$this->_table, $fid, $uid, addslashes($username), $level, $joindateline, $lastupdate]);
+		DB::query('INSERT INTO %t (fid, uid, username, `level`, joindateline, lastupdate) VALUES (%d,%d,%s,%d,%d,%d)', [$this->_table, $fid, $uid, addslashes($username), $level, $joindateline, $lastupdate]);
 	}
 
 	public function update_counter_for_user($uid, $fid, $threads = 0, $replies = 0) {
@@ -134,7 +134,7 @@ class table_forum_groupuser extends discuz_table {
 			if(is_array($addwhere)) {
 				foreach($addwhere as $field => $value) {
 					if(is_array($value)) {
-						$levelwhere = "AND level>'0' ";
+						$levelwhere = "AND `level`>'0' ";
 						$sqladd .= "AND $field IN (".dimplode($value).') ';
 					} else {
 						$sqladd .= is_numeric($field) ? "AND $value " : "AND $field='$value' ";
@@ -168,16 +168,16 @@ class table_forum_groupuser extends discuz_table {
 		if(empty($ismanager)) {
 			$levelsql = '';
 		} elseif($ismanager == 1) {
-			$levelsql = ' AND level IN(1,2)';
+			$levelsql = ' AND `level` IN(1,2)';
 		} elseif($ismanager == 2) {
-			$levelsql = ' AND level IN(3,4)';
+			$levelsql = ' AND `level` IN(3,4)';
 		}
 		if($count == 1) {
 			return DB::result_first('SELECT count(*) FROM '.DB::table('forum_groupuser')." WHERE uid='$uid' $levelsql");
 		}
 		empty($start) && $start = 0;
 		empty($num) && $num = 100;
-		return DB::fetch_all('SELECT fid, level FROM '.DB::table('forum_groupuser')." WHERE uid='$uid' $levelsql ORDER BY lastupdate DESC ".DB::limit($start, $num));
+		return DB::fetch_all('SELECT fid, `level` FROM '.DB::table('forum_groupuser')." WHERE uid='$uid' $levelsql ORDER BY lastupdate DESC ".DB::limit($start, $num));
 	}
 }
 
