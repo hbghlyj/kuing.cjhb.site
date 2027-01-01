@@ -67,11 +67,11 @@ if(submitcheck('settingsubmit')) {
 			$start = ($page - 1) * $perpage;
 			$mpurl = ADMINSCRIPT.'?action=setting&operation=antitheft&anchor='.$_GET['anchor'];
 			$filter = in_array($_GET['filter'] ?? '', ['bots', 'counters'], true) ? $_GET['filter'] : '';
-			echo '<p class="mbm">';
+			echo '<ul class="tab1" style="font-size:16px">';
 			foreach(['' => 'setting_antitheft_recent', 'bots' => 'setting_antitheft_bots', 'counters' => 'setting_antitheft_counters'] as $key => $label) {
-				echo $filter === $key ? '<strong>'.cplang($label).'</strong> ' : '<a href="'.$mpurl.'&filter='.$key.'">'.cplang($label).'</a> ';
+				echo '<li'.($filter === $key ? ' class="current"' : '').'><a href="'.$mpurl.'&filter='.$key.'"><span>'.cplang($label).'</span></a></li>';
 			}
-			echo '</p>';
+			echo '</ul>';
 			$mpurl .= '&filter='.$filter;
 			showtips('setting_antitheft_history_tip');
 

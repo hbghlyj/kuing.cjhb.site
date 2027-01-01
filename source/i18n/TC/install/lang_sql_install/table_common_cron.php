@@ -222,5 +222,17 @@ $data = [[
     'day' => '-1',
     'hour' => '12',
     'minute' => '0',
+  ],[
+    'cronid' => '26',
+    'available' => '1',
+    'type' => 'system',
+    'name' => '清理訪客記錄',
+    'filename' => 'cron_visit_cleanup_hourly.php',
+    'lastrun' => '0',
+    'nextrun' => '0',
+    'weekday' => '-1',
+    'day' => '-1',
+    'hour' => '-1',
+    'minute' => '15',
   ],
 ];
