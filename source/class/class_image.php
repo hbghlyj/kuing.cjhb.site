@@ -56,10 +56,6 @@ class image {
 		if($this->imginfo['animated']) {
 			return $this->returncode(0);
 		}
-		$this->imginfo['orientation'] = $this->detectOrientation($this->source);
-		if($this->imginfo['orientation'] >= 5) {
-			[$this->imginfo['width'], $this->imginfo['height']] = [$this->imginfo['height'], $this->imginfo['width']];
-		}
 		$this->param['thumbwidth'] = intval($thumbwidth);
 		if(!$thumbheight || $thumbheight > $this->imginfo['height']) {
 			$thumbheight = $thumbwidth > $this->imginfo['width'] ? $this->imginfo['height'] : $this->imginfo['height'] * ($thumbwidth / $this->imginfo['width']);
@@ -181,6 +177,14 @@ class image {
 		$this->imginfo['width'] = $imginfo[0];
 		$this->imginfo['height'] = $imginfo[1];
 		$this->imginfo['mime'] = $imginfo['mime'];
+		// Both Thumb and Cropper use display coordinates. Re-read the actual input
+		// because the crop editor may pass an already oriented thumbnail.
+		if($method === 'thumb') {
+			$this->imginfo['orientation'] = $this->detectOrientation($source);
+			if($this->imginfo['orientation'] >= 5) {
+				[$this->imginfo['width'], $this->imginfo['height']] = [$this->imginfo['height'], $this->imginfo['width']];
+			}
+		}
 		$this->libmethod = $this->param['imagelib'];
 		if(!$this->param['imagelib'] && $this->extension['gd']) {
 			$this->libmethod = 0;
@@ -542,6 +546,10 @@ class image {
 		if($image < 0) {
 			return $image;
 		}
+		$image = $this->fixOrientation($image);
+		if(!$image) {
+			return -1;
+		}
 		$newimage = imagecreatetruecolor($this->param['dstwidth'], $this->param['dstheight']);
 		imagecopyresampled($newimage, $image, 0, 0, $this->param['srcx'], $this->param['srcy'], $this->param['dstwidth'], $this->param['dstheight'], $this->param['srcwidth'], $this->param['srcheight']);
 		imagejpeg($newimage, $this->target, 100);
@@ -553,6 +561,7 @@ class image {
 	function Cropper_IM() {
 		$im = new Imagick();
 		$im->readImage(realpath($this->source));
+		$this->autoOrientImagick($im);
 		$im->cropImage($this->param['srcwidth'], $this->param['srcheight'], $this->param['srcx'], $this->param['srcy']);
 		$im->thumbnailImage($this->param['dstwidth'], $this->param['dstheight']);
 

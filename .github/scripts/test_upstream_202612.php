@@ -49,4 +49,37 @@ if(extension_loaded('gd')) {
 	check_port((imagecolorat($dst, 0, 0) >> 24) === 80, 'PNG transparency was lost');
 }
 
+if(extension_loaded('gd') && function_exists('exif_read_data')) {
+	function dmkdir($path) {
+		return is_dir($path);
+	}
+	$dir = sys_get_temp_dir().'/crop-'.bin2hex(random_bytes(6)).'/';
+	mkdir($dir);
+	$_G['setting']['attachdir'] = $dir;
+	$image->extension['gd'] = true;
+	$image->param = ['imagelib' => 0, 'thumbquality' => 95];
+	try {
+		$src = imagecreatetruecolor(120, 80);
+		imagefilledrectangle($src, 0, 40, 59, 79, 0xff0000);
+		imagejpeg($src, $dir.'phone.jpg', 100);
+		$jpeg = file_get_contents($dir.'phone.jpg');
+		// EXIF orientation 6 moves the red bottom-left quadrant to the top left.
+		$exif = "Exif\0\0II".pack('vVvvvVV', 42, 8, 1, 0x112, 3, 1, 6).pack('V', 0);
+		file_put_contents($dir.'phone.jpg', substr($jpeg, 0, 2)."\xff\xe1".pack('n', strlen($exif)+2).$exif.substr($jpeg, 2));
+		foreach(['phone.jpg', 'preview.jpg'] as $file) {
+			if($file === 'preview.jpg') {
+				check_port($image->Thumb($dir.'phone.jpg', $file, 40, 60), 'Preview failed');
+			}
+			$image->Cropper($dir.$file, 'crop.jpg', 12, 12, 3, 4);
+			$crop = imagecreatefromjpeg($dir.'crop.jpg');
+			check_port((imagecolorat($crop, 6, 6) >> 16) > 220, 'Wrong crop orientation: '.$file);
+		}
+	} finally {
+		foreach(glob($dir.'*.jpg') as $file) {
+			unlink($file);
+		}
+		rmdir($dir);
+	}
+}
+
 echo "December upstream template and thumbnail regressions passed\n";
