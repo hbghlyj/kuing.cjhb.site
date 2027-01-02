@@ -9,7 +9,8 @@
   cursor. HTML and incremental results render names and reasons as text.
 - The long-form doing URL parser is absent here. Modes and paid long-form
   doing need separate schema and product decisions. Deferred mobile FAQ
-  and remaining image backend differences. Keep the fork release unchanged.
+  and remaining image backend differences. The fork tracks X5.0.6.Open
+  (20270101) for release metadata, not full feature parity.
 
 ## Selective port through 613e2d48
 
